@@ -1,0 +1,250 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Tomato Live Use Cases" id="UC-Diagram-Phase02">
+    <mxGraphModel dx="1680" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- System Boundary -->
+        <mxCell id="sys-boundary" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=none;strokeColor=#334155;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;spacingTop=8;" value="Tomato Live — Order Dispatch and Live Tracking System" vertex="1">
+          <mxGeometry height="1010" width="1440" x="240" y="35" as="geometry" />
+        </mxCell>
+
+        <!-- External Actors (Left Side: Outside System Boundary) -->
+        <mxCell id="actor-customer" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#1E3A8A;" value="Customer" vertex="1">
+          <mxGeometry height="70" width="40" x="75" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-restaurant" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#78350F;" value="Restaurant" vertex="1">
+          <mxGeometry height="70" width="40" x="75" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#581C87;" value="Admin" vertex="1">
+          <mxGeometry height="70" width="40" x="75" y="870" as="geometry" />
+        </mxCell>
+
+        <!-- External Actors (Right Side: Outside System Boundary) -->
+        <mxCell id="actor-rider" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#14532D;" value="Rider" vertex="1">
+          <mxGeometry height="70" width="40" x="1805" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-ai" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#831843;" value="AI Provider" vertex="1">
+          <mxGeometry height="70" width="40" x="1805" y="428" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-payment" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#CFFAFE;strokeColor=#0891B2;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#155E75;" value="Payment Provider" vertex="1">
+          <mxGeometry height="70" width="40" x="1805" y="708" as="geometry" />
+        </mxCell>
+        <mxCell id="actor-eval" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#334155;" value="Evaluation System" vertex="1">
+          <mxGeometry height="70" width="40" x="1805" y="888" as="geometry" />
+        </mxCell>
+
+        <!-- Customer Use Cases (6) -->
+        <mxCell id="uc-01" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="Place Order" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-02" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="View Order" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-03" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="Cancel Order" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="144" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-04" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="Track Delivery" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-05" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="View Estimated Arrival Time" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-06" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#1E3A8A;spacing=4;" value="Ask AI Support" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="405" as="geometry" />
+        </mxCell>
+
+        <!-- Restaurant Use Cases (4) -->
+        <mxCell id="uc-07" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#78350F;spacing=4;" value="View Restaurant Orders" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-08" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#78350F;spacing=4;" value="Accept Paid Order" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="549" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-09" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#78350F;spacing=4;" value="Mark Food Ready" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="609" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-10" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#78350F;spacing=4;" value="Cancel Restaurant Order" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="669" as="geometry" />
+        </mxCell>
+
+        <!-- Admin Use Cases (4) -->
+        <mxCell id="uc-16" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#581C87;spacing=4;" value="Monitor Orders" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="757" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-17" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#581C87;spacing=4;" value="Monitor Rider Availability" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="817" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-18" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#581C87;spacing=4;" value="View Delay Classifications" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="877" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-19" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#581C87;spacing=4;" value="Manage Cancellations" vertex="1">
+          <mxGeometry height="44" width="220" x="60" y="937" as="geometry" />
+        </mxCell>
+
+        <!-- Supporting Use Cases (8, Middle Column) -->
+        <mxCell id="uc-26" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Validate Offer" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-27" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Validate Rider Capacity" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-28" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Calculate ETA" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="294" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-29" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Retrieve Authorized Order Data" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="349" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-30" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Classify Delivery Delay" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="467" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-24" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Validate Payment" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="549" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-25" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Initiate Dispatch" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="609" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-23" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Verify Payment Signature" vertex="1">
+          <mxGeometry height="44" width="240" x="560" y="685" as="geometry" />
+        </mxCell>
+
+        <!-- Rider Use Cases (5, Right Column) -->
+        <mxCell id="uc-11" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#14532D;spacing=4;" value="Update Location" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-12" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#14532D;spacing=4;" value="View Delivery Offers" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-13" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#14532D;spacing=4;" value="Accept Delivery Offer" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="156" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-14" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#14532D;spacing=4;" value="Mark Order Picked Up" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-15" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#14532D;spacing=4;" value="Mark Order Delivered" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="276" as="geometry" />
+        </mxCell>
+
+        <!-- External Integration Use Cases (3, Right Column) -->
+        <mxCell id="uc-22" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#831843;spacing=4;" value="Generate Grounded Support Answer" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-20" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#CFFAFE;strokeColor=#0891B2;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#155E75;spacing=4;" value="Process Payment Notification" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="uc-21" parent="sys-boundary" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=0;fontColor=#334155;spacing=4;" value="Generate Evaluation Actors" vertex="1">
+          <mxGeometry height="44" width="230" x="1110" y="865" as="geometry" />
+        </mxCell>
+
+        <!-- Actor Associations (Solid Lines, No Arrows) -->
+        <mxCell id="assoc-c1" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-01" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-c2" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-02" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-c3" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-03" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-c4" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-04" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-c5" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-05" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-c6" edge="1" parent="1" source="actor-customer" style="endArrow=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;" target="uc-06" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="assoc-r1" edge="1" parent="1" source="actor-restaurant" style="endArrow=none;html=1;strokeColor=#D97706;strokeWidth=1.5;" target="uc-07" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-r2" edge="1" parent="1" source="actor-restaurant" style="endArrow=none;html=1;strokeColor=#D97706;strokeWidth=1.5;" target="uc-08" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-r3" edge="1" parent="1" source="actor-restaurant" style="endArrow=none;html=1;strokeColor=#D97706;strokeWidth=1.5;" target="uc-09" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-r4" edge="1" parent="1" source="actor-restaurant" style="endArrow=none;html=1;strokeColor=#D97706;strokeWidth=1.5;" target="uc-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="assoc-a1" edge="1" parent="1" source="actor-admin" style="endArrow=none;html=1;strokeColor=#9333EA;strokeWidth=1.5;" target="uc-16" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-a2" edge="1" parent="1" source="actor-admin" style="endArrow=none;html=1;strokeColor=#9333EA;strokeWidth=1.5;" target="uc-17" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-a3" edge="1" parent="1" source="actor-admin" style="endArrow=none;html=1;strokeColor=#9333EA;strokeWidth=1.5;" target="uc-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-a4" edge="1" parent="1" source="actor-admin" style="endArrow=none;html=1;strokeColor=#9333EA;strokeWidth=1.5;" target="uc-19" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="assoc-d1" edge="1" parent="1" source="actor-rider" style="endArrow=none;html=1;strokeColor=#16A34A;strokeWidth=1.5;" target="uc-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-d2" edge="1" parent="1" source="actor-rider" style="endArrow=none;html=1;strokeColor=#16A34A;strokeWidth=1.5;" target="uc-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-d3" edge="1" parent="1" source="actor-rider" style="endArrow=none;html=1;strokeColor=#16A34A;strokeWidth=1.5;" target="uc-13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-d4" edge="1" parent="1" source="actor-rider" style="endArrow=none;html=1;strokeColor=#16A34A;strokeWidth=1.5;" target="uc-14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-d5" edge="1" parent="1" source="actor-rider" style="endArrow=none;html=1;strokeColor=#16A34A;strokeWidth=1.5;" target="uc-15" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="assoc-ai" edge="1" parent="1" source="actor-ai" style="endArrow=none;html=1;strokeColor=#DB2777;strokeWidth=1.5;" target="uc-22" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-pay" edge="1" parent="1" source="actor-payment" style="endArrow=none;html=1;strokeColor=#0891B2;strokeWidth=1.5;" target="uc-20" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="assoc-eval" edge="1" parent="1" source="actor-eval" style="endArrow=none;html=1;strokeColor=#64748B;strokeWidth=1.5;" target="uc-21" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- UML «include» Relationships (Dashed, open arrowhead toward included use case) -->
+        <mxCell id="inc-1" edge="1" parent="sys-boundary" source="uc-08" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-24" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-2" edge="1" parent="sys-boundary" source="uc-09" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-25" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-3" edge="1" parent="sys-boundary" source="uc-13" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-26" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-4" edge="1" parent="sys-boundary" source="uc-13" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-27" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-5" edge="1" parent="sys-boundary" source="uc-20" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-23" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-6" edge="1" parent="sys-boundary" source="uc-06" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-29" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-7" edge="1" parent="sys-boundary" source="uc-06" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-22" value="«include»">
+          <mxGeometry relative="1" x="0.35" as="geometry" />
+        </mxCell>
+        <mxCell id="inc-8" edge="1" parent="sys-boundary" source="uc-05" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-28" value="«include»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- UML «extend» Relationships (Dashed, open arrowhead toward base use case) -->
+        <mxCell id="ext-1" edge="1" parent="sys-boundary" source="uc-30" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-06" value="«extend»&#xa;[Customer asks about a delay]">
+          <mxGeometry relative="1" x="-0.05" y="12" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext-2" edge="1" parent="sys-boundary" source="uc-05" style="endArrow=open;endSize=10;dashed=1;dashPattern=6 4;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontStyle=2;fontColor=#334155;labelBackgroundColor=#FFFFFF;labelPadding=2 4;" target="uc-04" value="«extend»&#xa;[Sufficient location info]">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

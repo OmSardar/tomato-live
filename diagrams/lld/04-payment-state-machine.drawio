@@ -1,0 +1,63 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Payment State Machine" id="LLD-04-Payment-SM">
+    <mxGraphModel dx="1680" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" parent="1" style="text;html=1;align=left;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — Payment State Machine (UML)" vertex="1">
+          <mxGeometry height="42" width="1400" x="50" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;html=1;align=left;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="Independent from OrderStatus • Optional provider-dependent FAILED transitions clearly marked • No unapproved refunds/chargebacks" vertex="1">
+          <mxGeometry height="26" width="1600" x="50" y="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="p-init" parent="1" style="ellipse;fillColor=#0F172A;strokeColor=#0F172A;html=1;" value="" vertex="1">
+          <mxGeometry height="36" width="36" x="150" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="p-pend" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2.5;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#0F172A;" value="PENDING" vertex="1">
+          <mxGeometry height="96" width="260" x="340" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="p-ok" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=3;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#14532D;" value="SUCCEEDED" vertex="1">
+          <mxGeometry height="96" width="280" x="1080" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="p-final" parent="1" style="ellipse;shape=doubleEllipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;html=1;" value="" vertex="1">
+          <mxGeometry height="44" width="44" x="1500" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="p-fail" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#7F1D1D;" value="FAILED&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;(Optional / Provider-Dependent)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="96" width="320" x="680" y="570" as="geometry" />
+        </mxCell>
+
+        <!-- Transitions -->
+        <mxCell id="pt0" edge="1" parent="1" source="p-init" style="strokeColor=#0F172A;strokeWidth=2;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="p-pend" value="Order created&#xa;(same TX)">
+          <mxGeometry relative="1" y="-32" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="pt1" edge="1" parent="1" source="p-pend" style="strokeColor=#16A34A;strokeWidth=2.5;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="p-ok" value="payment.succeeded&#xa;[valid HMAC-SHA256 &amp;amp; timestamp &amp;amp; exact amount &amp;amp; unique event_id]">
+          <mxGeometry relative="1" y="-36" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="pt2" edge="1" parent="1" source="p-ok" style="strokeColor=#0F172A;strokeWidth=2;endArrow=classic;endFill=1;html=1;" target="p-final" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="pt3" edge="1" parent="1" source="p-pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=13;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;" target="p-fail" value="[Optional] payment.failed&#xa;[valid HMAC &amp;amp; unique event_id]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="618" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="pt4" edge="1" parent="1" source="p-fail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16A34A;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=13;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="p-ok" value="[Optional] Retry payment.succeeded&#xa;[order still PLACED &amp;amp; not CANCELLED]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1220" y="618" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Rules Box -->
+        <mxCell id="p-notes" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;align=left;spacingLeft=20;fontFamily=Arial;fontSize=14;fontColor=#0F172A;" value="&lt;b&gt;Payment Security &amp;amp; Correctness Rules:&lt;/b&gt;&lt;br/&gt;• Every new order initializes Payment as &lt;b&gt;PENDING&lt;/b&gt;.&lt;br/&gt;• Invalid HMAC-SHA256 signature, stale timestamp, or mismatched amount → &lt;b&gt;rejected (no state change)&lt;/b&gt;.&lt;br/&gt;• Duplicate &lt;code&gt;providerEventId&lt;/code&gt; replays → &lt;b&gt;idempotent acknowledgement (no double business effect)&lt;/b&gt;.&lt;br/&gt;• Late &lt;code&gt;payment.succeeded&lt;/code&gt; arriving after order is &lt;b&gt;CANCELLED&lt;/b&gt; → recorded for reconciliation; &lt;b&gt;never reopens order&lt;/b&gt;.&lt;br/&gt;• Refunds &amp;amp; chargebacks are &lt;b&gt;unresolved future considerations&lt;/b&gt; (not modelled as implemented states)." vertex="1">
+          <mxGeometry height="190" width="1600" x="150" y="760" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,101 @@
+<mxfile host="app.diagrams.net" modified="2026-12-26T03:20:00.000Z" agent="Tomato Live Phase 19" version="24.7.17" type="device">
+  <diagram id="deployment-architecture" name="Railway Deployment Architecture">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Tomato Live — Production Deployment Architecture on Railway (Phase 19)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1840" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Single Public HTTPS Ingress (Spring Boot Only) · Private PostgreSQL 17 &amp; Redis 7.4 · GitHub Docker Build · HTTPS Gemini Tool Calling" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="68" width="1840" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- External Clients -->
+        <mxCell id="z_ext" value="Public Internet (HTTPS)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#1E40AF;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="320" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cust" value="Customers&#xa;Orders, SSE Tracking, AI Support" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="185" width="260" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rest" value="Restaurants&#xa;ACCEPTED &amp; READY Transitions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="295" width="260" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rider" value="Riders&#xa;5s GPS, Offers, Pickup &amp; Delivery" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="405" width="260" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="n_eval" value="Automated Evaluators / Swagger&#xa;/api/eval/actors · /docs · /actuator/health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="515" width="260" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="n_wh" value="Payment Webhook Simulator&#xa;HMAC-SHA256 X-Signature" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="615" width="260" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- CI/CD Pipeline -->
+        <mxCell id="z_ci" value="Source &amp; Build Pipeline" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#334155;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="750" width="320" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="n_gh" value="GitHub Repository&#xa;OmSardar/tomato-live (manual push)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="795" width="260" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="n_dkr" value="Multi-Stage Docker Build&#xa;Temurin 21 JDK -&gt; JRE (UID 10001)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="70" y="868" width="260" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Railway Project Boundary -->
+        <mxCell id="z_rw" value="Railway Project Environment" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#0F172A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="470" y="130" width="1040" height="810" as="geometry" />
+        </mxCell>
+
+        <!-- Public Ingress / App -->
+        <mxCell id="n_ingress" value="Railway TLS Proxy&#xa;Public HTTPS -&gt; 0.0.0.0:$PORT&#xa;Max 15m · Idle 5m · Health: /actuator/health" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="515" y="190" width="440" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n_app" value="Spring Boot 4.2.1 Container (1 Replica)&#xa;&#xa;• auth (HS256 JWT &amp; RBAC)&#xa;• evaluation (EVAL_ENABLED flag)&#xa;• order (idempotency &amp; state machine)&#xa;• payment (raw-body HMAC webhook)&#xa;• rider / location (Redis GEO Lua)&#xa;• dispatch (durable PG worker, 30s offers)&#xa;• tracking (SseEmitter, 15s keep-alive, ETA)&#xa;• support (Gemini intent router + DelayPolicy)&#xa;• Swagger UI (/docs) &amp; OpenAPI (/v3/api-docs)" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=18;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="515" y="330" width="440" height="310" as="geometry" />
+        </mxCell>
+
+        <!-- Private Network Boundary -->
+        <mxCell id="z_priv" value="Private Network (.railway.internal — NO public ports)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#9A3412;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="210" width="400" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pg" value="PostgreSQL 17 (Private)&#xa;• Persistent Volume&#xa;• Flyway V1–V6 Schema&#xa;• Orders / Payments / Offers&#xa;• Durable dispatch_jobs&#xa;• V5 assignment_load Trigger&#xa;• Audit via private tunnel only" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1105" y="275" width="320" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="n_redis" value="Redis 7.4 (Private)&#xa;• Authenticated Access&#xa;• riders:geo (GEOSET)&#xa;• riders:last_seen (ZSET)&#xa;• Server TIME (&lt;60s fresh)&#xa;• Ephemeral operational state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1105" y="535" width="320" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Secrets Box -->
+        <mxCell id="n_sec" value="Railway Private Variables&#xa;JWT_SECRET · PAYMENT_WEBHOOK_SECRET&#xa;PG* / REDIS* refs · GEMINI_API_KEY / MODEL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=2;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="515" y="705" width="440" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- External Gemini API -->
+        <mxCell id="n_gem" value="Google Gemini API&#xa;(External HTTPS)&#xa;&#xa;• x-goog-api-key header&#xa;• 2 zero-arg read-only tools&#xa;• 2s connect / 4s req timeout&#xa;• Semaphore(8) + local fallback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1590" y="390" width="290" height="180" as="geometry" />
+        </mxCell>
+
+        <!-- Connectors -->
+        <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_cust" target="n_ingress"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;" edge="1" parent="1" source="n_rest" target="n_ingress"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=2;" edge="1" parent="1" source="n_rider" target="n_ingress"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#7C3AED;strokeWidth=2;" edge="1" parent="1" source="n_eval" target="n_ingress"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DB2777;strokeWidth=2;" edge="1" parent="1" source="n_wh" target="n_ingress"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="HTTP/SSE (no compression)" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_ingress" target="n_app"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="JDBC / TLS private" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_app" target="n_pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="RESP private" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_app" target="n_redis"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="env injection" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;dashed=1;strokeColor=#CA8A04;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_sec" target="n_app"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="Build &amp; push" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_gh" target="n_dkr"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="Deploy image" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_dkr" target="n_app"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="HTTPS tool intent" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_app" target="n_gem"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="995" y="485" /><mxPoint x="995" y="485" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="footer" value="Zero public DB/Redis exposure · No secrets committed · Disable EVAL_ENABLED after judging · Scale replicas only after adding cross-instance SSE fan-out" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="980" width="1840" height="46" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

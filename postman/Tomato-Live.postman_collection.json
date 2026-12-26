@@ -1,0 +1,4135 @@
+{
+  "info": {
+    "name": "Tomato Live — Phase 08 API Contract",
+    "description": "Postman v2.1 collection for Tomato Live (spec only — runtime API implementation pending Phase 09+). Token variables are intentionally blank. webhookSecret defaults to the public competition mock secret (whsec_aiopen_r2_test) — never reuse in production. Run Request 21 (SSE) separately from Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "restaurantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "restaurantToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "riderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "riderToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rider2Id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rider2Token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherRiderToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "offerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "total",
+      "value": "35000",
+      "type": "string"
+    },
+    {
+      "key": "run",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idemKey",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "paymentEventId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "webhookSecret",
+      "value": "whsec_aiopen_r2_test",
+      "type": "string"
+    },
+    {
+      "key": "expiredToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Core E2E Workflow (21 Baseline)",
+      "description": "Original 21-request workflow. Skip Request 21 in sequential Runner (open SSE separately before Request 14).",
+      "item": [
+        {
+          "name": "01 — Create evaluation actors",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "description": "Requires EVAL_ENABLED=true on target server. Creates 2 riders, 1 restaurant, 2 customers.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riders\": 2,\n  \"restaurants\": 1,\n  \"customers\": 2,\n  \"near\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  },\n  \"rider_capacity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Exact actor counts returned without wrapper', () => {",
+                  "  pm.expect(j.riders).to.have.lengthOf(2);",
+                  "  pm.expect(j.restaurants).to.have.lengthOf(1);",
+                  "  pm.expect(j.customers).to.have.lengthOf(2);",
+                  "});",
+                  "const runId = String(Date.now());",
+                  "pm.collectionVariables.set('run', runId);",
+                  "pm.collectionVariables.set('idemKey', 'order-' + runId);",
+                  "pm.collectionVariables.set('paymentEventId', 'evt_pay_' + runId);",
+                  "pm.collectionVariables.set('riderId', j.riders[0].id);",
+                  "pm.collectionVariables.set('riderToken', j.riders[0].token);",
+                  "pm.collectionVariables.set('rider2Id', j.riders[1].id);",
+                  "pm.collectionVariables.set('rider2Token', j.riders[1].token);",
+                  "pm.collectionVariables.set('restaurantId', j.restaurants[0].id);",
+                  "pm.collectionVariables.set('restaurantToken', j.restaurants[0].token);",
+                  "pm.collectionVariables.set('customerId', j.customers[0].id);",
+                  "pm.collectionVariables.set('customerToken', j.customers[0].token);",
+                  "pm.collectionVariables.set('otherToken', j.customers[1].token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 — Create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 15000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.58,\n    \"lng\": 88.37\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('Order PLACED with expected total', () => {",
+                  "  pm.expect(j.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(j.status).to.eql('PLACED');",
+                  "  pm.expect(j.total).to.eql(35000);",
+                  "  pm.expect(j.payment_status).to.eql('PENDING');",
+                  "  pm.expect(j.rider_id).to.eql(null);",
+                  "});",
+                  "pm.collectionVariables.set('orderId', j.id);",
+                  "pm.collectionVariables.set('total', String(j.total));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 — Replay order creation (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 15000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.58,\n    \"lng\": 88.37\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 replay', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('Returns original order id and total', () => {",
+                  "  pm.expect(j.id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.total).to.eql(35000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 — Attempt unpaid restaurant acceptance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with 409 unpaid', () => pm.response.to.have.status(409));",
+                  "pm.test('Error code PAYMENT_REQUIRED_FOR_ACCEPTANCE', () => pm.expect(pm.response.json().code).to.eql('PAYMENT_REQUIRED_FOR_ACCEPTANCE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 — Invalid webhook signature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_bad_{{run}}\",\n  \"type\": \"payment.succeeded\",\n  \"data\": {\n    \"order_id\": \"{{orderId}}\",\n    \"amount\": 35000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawTemplate = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(rawTemplate);",
+                  "pm.request.body.update({ mode: 'raw', raw: resolvedBody });",
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "const sig = '0'.repeat(64);",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + sig });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejected with 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Error code INVALID_SIGNATURE', () => pm.expect(pm.response.json().code).to.eql('INVALID_SIGNATURE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 — Valid payment webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{paymentEventId}}\",\n  \"type\": \"payment.succeeded\",\n  \"data\": {\n    \"order_id\": \"{{orderId}}\",\n    \"amount\": 35000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawTemplate = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(rawTemplate);",
+                  "pm.request.body.update({ mode: 'raw', raw: resolvedBody });",
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const signedPayload = ts + '.' + resolvedBody;",
+                  "const sig = CryptoJS.HmacSHA256(signedPayload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + sig });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Payment SUCCEEDED', () => {",
+                  "  pm.expect(j.order_id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.payment_status).to.eql('SUCCEEDED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 — Replay payment event (selected policy: 200 idempotent ack)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "Selected unified policy: identical (provider, event_id, payload_hash) returns 200 OK; conflicting payload reuse returns 409 DUPLICATE_PAYMENT_EVENT.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{paymentEventId}}\",\n  \"type\": \"payment.succeeded\",\n  \"data\": {\n    \"order_id\": \"{{orderId}}\",\n    \"amount\": 35000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawTemplate = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(rawTemplate);",
+                  "pm.request.body.update({ mode: 'raw', raw: resolvedBody });",
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const signedPayload = ts + '.' + resolvedBody;",
+                  "const sig = CryptoJS.HmacSHA256(signedPayload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + sig });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Identical replay acknowledged idempotently (200)', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Remains SUCCEEDED without duplicate side effects', () => {",
+                  "  pm.expect(j.order_id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.payment_status).to.eql('SUCCEEDED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 — Restaurant accepts paid order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Order is ACCEPTED', () => pm.expect(pm.response.json().status).to.eql('ACCEPTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 — Rider sends fresh location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "location"
+              ]
+            },
+            "description": "Ping rider location before READY dispatch. Re-ping every 5 s while testing manually so rider stays online (< 60 s cutoff).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 22.5726,\n  \"lng\": 88.3639\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Server updated_at returned', () => pm.expect(pm.response.json().updated_at).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 — Restaurant marks READY",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"READY\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Order is READY (async dispatch enqueued)', () => pm.expect(pm.response.json().status).to.eql('READY'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 — Retrieve matching pending offer (bounded poll)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/offers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "offers"
+              ]
+            },
+            "description": "Does not assume rider[0] always receives the offer. Polls both riders briefly (bounded) and sets riderId/riderToken/offerId to the matching offer owner. Accept within 30 s!"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const targetOrderId = pm.collectionVariables.get('orderId');",
+                  "const baseUrl = pm.collectionVariables.get('baseUrl');",
+                  "const r1 = { id: pm.collectionVariables.get('riderId'), token: pm.collectionVariables.get('riderToken') };",
+                  "const r2 = { id: pm.collectionVariables.get('rider2Id'), token: pm.collectionVariables.get('rider2Token') };",
+                  "function findInList(list) { return (list || []).find(o => o.order_id === targetOrderId); }",
+                  "const firstMatch = pm.response.code === 200 ? findInList(pm.response.json().offers) : null;",
+                  "if (firstMatch) {",
+                  "  pm.collectionVariables.set('offerId', firstMatch.offer_id);",
+                  "  pm.collectionVariables.set('otherRiderToken', r2.token);",
+                  "  pm.test('Matching offer found for primary rider', () => pm.expect(firstMatch.order_id).to.eql(targetOrderId));",
+                  "} else {",
+                  "  let attempt = 0;",
+                  "  const maxAttempts = 10;",
+                  "  const checkRider = (candidate, onMiss) => {",
+                  "    if (!candidate.id || !candidate.token) return onMiss();",
+                  "    pm.sendRequest({ url: baseUrl + '/api/riders/' + candidate.id + '/offers', method: 'GET', header: { Authorization: 'Bearer ' + candidate.token } }, (err, res) => {",
+                  "      const match = (!err && res && res.code === 200) ? findInList(res.json().offers) : null;",
+                  "      if (match) {",
+                  "        pm.collectionVariables.set('riderId', candidate.id);",
+                  "        pm.collectionVariables.set('riderToken', candidate.token);",
+                  "        pm.collectionVariables.set('otherRiderToken', candidate.id === r1.id ? r2.token : r1.token);",
+                  "        pm.collectionVariables.set('offerId', match.offer_id);",
+                  "        pm.test('Matching offer found via bounded async polling', () => pm.expect(match.order_id).to.eql(targetOrderId));",
+                  "      } else {",
+                  "        onMiss();",
+                  "      }",
+                  "    });",
+                  "  };",
+                  "  const poll = () => {",
+                  "    attempt += 1;",
+                  "    if (attempt > maxAttempts) {",
+                  "      pm.test('Matching offer found within bounded retries', () => pm.expect.fail('No matching offer found for order ' + targetOrderId));",
+                  "      return;",
+                  "    }",
+                  "    setTimeout(() => checkRider(r1, () => checkRider(r2, poll)), 500);",
+                  "  };",
+                  "  poll();",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 — Accept delivery offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/offers/{{offerId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "offers",
+                "{{offerId}}",
+                "accept"
+              ]
+            },
+            "description": "Must execute within 30 seconds of offer creation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Assignment matches order, rider, and offer', () => {",
+                  "  pm.expect(j.order_id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.rider_id).to.eql(pm.collectionVariables.get('riderId'));",
+                  "  pm.expect(j.offer_id).to.eql(pm.collectionVariables.get('offerId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 — Confirm assignment (still READY)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Assigned rider present and order remains READY', () => {",
+                  "  pm.expect(j.status).to.eql('READY');",
+                  "  pm.expect(j.rider_id).to.eql(pm.collectionVariables.get('riderId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 — Rider picks up order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PICKED_UP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Order is PICKED_UP', () => pm.expect(pm.response.json().status).to.eql('PICKED_UP'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 — Update rider movement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "location"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 22.576,\n  \"lng\": 88.367\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('updated_at present', () => pm.expect(pm.response.json().updated_at).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 — Ask AI support: order location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "ask"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{orderId}}\",\n  \"question\": \"Where is my order?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const validReasons = ['PAYMENT_PENDING','RESTAURANT_PREPARATION','NO_AVAILABLE_RIDER','RIDER_ACCEPTANCE_TIMEOUT','RIDER_OFFLINE','DELIVERY_DELAY','UNKNOWN'];",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Grounded order status and fields match DB state', () => {",
+                  "  pm.expect(j.order_id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.status).to.eql('PICKED_UP');",
+                  "  pm.expect(validReasons).to.include(j.delay_reason);",
+                  "  pm.expect(String(j.answer).toLowerCase()).to.include('picked');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 — Ask AI support: delay reason",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "ask"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{orderId}}\",\n  \"question\": \"Why is my order delayed?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const validReasons = ['PAYMENT_PENDING','RESTAURANT_PREPARATION','NO_AVAILABLE_RIDER','RIDER_ACCEPTANCE_TIMEOUT','RIDER_OFFLINE','DELIVERY_DELAY','UNKNOWN'];",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Evidence-based delay classification schema', () => {",
+                  "  pm.expect(j.order_id).to.eql(pm.collectionVariables.get('orderId'));",
+                  "  pm.expect(j.status).to.eql('PICKED_UP');",
+                  "  pm.expect(validReasons).to.include(j.delay_reason);",
+                  "  pm.expect(j.answer).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 — Second customer denied order access (BOLA)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cross-customer rejected with 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Error code ACCESS_DENIED', () => pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 — Rider delivers order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Order is DELIVERED', () => pm.expect(pm.response.json().status).to.eql('DELIVERED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 — Confirm final DELIVERED state",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Order remains DELIVERED', () => pm.expect(pm.response.json().status).to.eql('DELIVERED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 — SSE Live Tracking (RUN SEPARATELY — do not include in Runner)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "text/event-stream",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "track"
+              ]
+            },
+            "description": "Open this request MANUALLY (or via curl.exe -N) BEFORE Requests 14-19 because SSE remains open until delivered/cancelled. Do NOT run inside sequential Collection Runner."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Negative & Edge-Case Tests",
+      "description": "Focused negative & boundary checks separated from the happy-path baseline.",
+      "item": [
+        {
+          "name": "N01 — Missing JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_TOKEN', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql('INVALID_TOKEN'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N02 — Incorrect role creates order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "bad-role-{{run}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 15000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.58,\n    \"lng\": 88.37\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N03 — Cross-customer AI support denied",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "ask"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{orderId}}\",\n  \"question\": \"Where is this order?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N04 — Another rider accepts offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherRiderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/offers/{{offerId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "offers",
+                "{{offerId}}",
+                "accept"
+              ]
+            },
+            "description": "Always uses the non-matching rider token saved by Request 11."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N05 — Missing Idempotency-Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 15000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.58,\n    \"lng\": 88.37\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 IDEMPOTENCY_KEY_REQUIRED', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('IDEMPOTENCY_KEY_REQUIRED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N06 — Same Idempotency-Key with changed payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"name\": \"Different Dish\",\n      \"quantity\": 1,\n      \"unit_price\": 9900\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.58,\n    \"lng\": 88.37\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 IDEMPOTENCY_CONFLICT', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('IDEMPOTENCY_CONFLICT'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N07 — Invalid Redis GEO coordinates (lat 89.0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "location"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 89.0,\n  \"lng\": 88.3639\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 INVALID_COORDINATES', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('INVALID_COORDINATES'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N08 — Payment amount mismatch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_bad_amt_{{run}}\",\n  \"type\": \"payment.succeeded\",\n  \"data\": {\n    \"order_id\": \"{{orderId}}\",\n    \"amount\": 123\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawTemplate = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(rawTemplate);",
+                  "pm.request.body.update({ mode: 'raw', raw: resolvedBody });",
+                  "const ts = Math.floor(Date.now() / 1000);",
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const signedPayload = ts + '.' + resolvedBody;",
+                  "const sig = CryptoJS.HmacSHA256(signedPayload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + sig });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 PAYMENT_AMOUNT_MISMATCH', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('PAYMENT_AMOUNT_MISMATCH'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N09 — Stale webhook timestamp (-600 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"evt_stale_{{run}}\",\n  \"type\": \"payment.succeeded\",\n  \"data\": {\n    \"order_id\": \"{{orderId}}\",\n    \"amount\": 35000\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const rawTemplate = pm.request.body && pm.request.body.raw ? pm.request.body.raw : '';",
+                  "const resolvedBody = pm.variables.replaceIn(rawTemplate);",
+                  "pm.request.body.update({ mode: 'raw', raw: resolvedBody });",
+                  "const ts = Math.floor(Date.now() / 1000) + (-600);",
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const signedPayload = ts + '.' + resolvedBody;",
+                  "const sig = CryptoJS.HmacSHA256(signedPayload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + sig });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 STALE_WEBHOOK', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql('STALE_WEBHOOK'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N10 — Expired offer acceptance (manual after 30 s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{riderId}}/offers/{{offerId}}/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{riderId}}",
+                "offers",
+                "{{offerId}}",
+                "accept"
+              ]
+            },
+            "description": "Run on a fresh unaccepted offer > 30 seconds after creation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 OFFER_EXPIRED', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('OFFER_EXPIRED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N11 — Illegal order transition (DELIVERED -> ACCEPTED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 INVALID_ORDER_TRANSITION', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('INVALID_ORDER_TRANSITION'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "N12 — Duplicate delivery completion (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "status"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DELIVERED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 idempotent DELIVERED (zero double release)', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('DELIVERED'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Phase 11 Auth & Evaluation Smoke",
+      "description": "Phase 11 M1 checks. Never commit generated JWT values into collection variables.",
+      "item": [
+        {
+          "name": "P11-01 — Generate evaluation actors (2/1/2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riders\": 2,\n  \"restaurants\": 1,\n  \"customers\": 2,\n  \"near\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  },\n  \"rider_capacity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 exact counts\", () => { pm.response.to.have.status(200); const j = pm.response.json(); pm.expect(j.riders).to.have.lengthOf(2); pm.expect(j.restaurants).to.have.lengthOf(1); pm.expect(j.customers).to.have.lengthOf(2); pm.collectionVariables.set(\"riderId\", j.riders[0].id); pm.collectionVariables.set(\"riderToken\", j.riders[0].token); pm.collectionVariables.set(\"restaurantId\", j.restaurants[0].id); pm.collectionVariables.set(\"restaurantToken\", j.restaurants[0].token); pm.collectionVariables.set(\"customerId\", j.customers[0].id); pm.collectionVariables.set(\"customerToken\", j.customers[0].token); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-02 — Authenticate as customer (/api/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 CUSTOMER\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql(\"CUSTOMER\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-03 — Authenticate as restaurant (/api/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurantToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 RESTAURANT\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql(\"RESTAURANT\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-04 — Authenticate as rider (/api/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{riderToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 RIDER\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().role).to.eql(\"RIDER\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-05 — Request without JWT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 INVALID_TOKEN\", () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-06 — Request with malformed JWT",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer not-a-jwt",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 INVALID_TOKEN\", () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-07 — Request with invalid signature",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{invalidSignatureToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "Dynamically constructs an HS256 JWT signed with a random invalid key in the pre-request script (zero literal JWT strings committed)."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function b64url(words) {",
+                  "  return CryptoJS.enc.Base64.stringify(words).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+                  "}",
+                  "const header = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));",
+                  "const now = Math.floor(Date.now() / 1000);",
+                  "const payload = b64url(CryptoJS.enc.Utf8.parse(JSON.stringify({",
+                  "  iss: 'tomato-live',",
+                  "  aud: 'tomato-api',",
+                  "  sub: '00000000-0000-4000-8000-000000000001',",
+                  "  actor_id: '00000000-0000-4000-8000-000000000002',",
+                  "  role: 'CUSTOMER',",
+                  "  iat: now,",
+                  "  exp: now + 300",
+                  "})));",
+                  "const wrongKey = 'invalid-sig-' + Date.now() + '-' + Math.random();",
+                  "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + payload, wrongKey));",
+                  "pm.variables.set('invalidSignatureToken', header + '.' + payload + '.' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 INVALID_TOKEN\", () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-08 — Request with expired JWT (manual expired token)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{expiredToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "Supply a locally generated expired JWT via runtime variable expiredToken (never commit)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 INVALID_TOKEN\", () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-09 — Customer denied admin endpoint",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 ACCESS_DENIED\", () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql(\"ACCESS_DENIED\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-10 — Invalid actor generation request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riders\": -1,\n  \"restaurants\": 0,\n  \"customers\": 0,\n  \"near\": {\n    \"lat\": 89.0,\n    \"lng\": 88.3639\n  },\n  \"rider_capacity\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 validation error\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11-11 — Disabled evaluation endpoint (EVAL_ENABLED=false)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "description": "Run only against an instance started with EVAL_ENABLED=false.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riders\": 1,\n  \"restaurants\": 0,\n  \"customers\": 0,\n  \"near\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  },\n  \"rider_capacity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Blocked when disabled (401/403)\", () => pm.expect([401, 403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 — Phase 12 Order Management & Idempotency",
+      "item": [
+        {
+          "name": "T1 — Generate Eval Actors (2R/1Rest/2C)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set(\"customer_token\", d.customers[0].token);",
+                  "pm.collectionVariables.set(\"customer2_token\", d.customers[1].token);",
+                  "pm.collectionVariables.set(\"restaurant_id\", d.restaurants[0].id);",
+                  "pm.collectionVariables.set(\"restaurant_token\", d.restaurants[0].token);",
+                  "pm.collectionVariables.set(\"p12_idem_key\", \"p12-\" + Date.now());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riders\": 2,\n  \"restaurants\": 1,\n  \"customers\": 2,\n  \"near\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  },\n  \"rider_capacity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T2 — Create Order (201 PLACED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"PLACED/55000/PENDING/null\", () => {",
+                  "  pm.expect(d.status).to.eql(\"PLACED\");",
+                  "  pm.expect(d.total).to.eql(55000);",
+                  "  pm.expect(d.payment_status).to.eql(\"PENDING\");",
+                  "  pm.expect(d.rider_id).to.eql(null);",
+                  "});",
+                  "pm.collectionVariables.set(\"p12_order_id\", d.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p12_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T3 — Identical Replay (201 Same ID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Replay\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "pm.expect(d.id).to.eql(pm.collectionVariables.get(\"p12_order_id\"));",
+                  "pm.expect(d.status).to.eql(\"PLACED\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p12_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T4 — Conflicting Replay (409 IDEMPOTENCY_CONFLICT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 IDEMPOTENCY_CONFLICT\", () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"IDEMPOTENCY_CONFLICT\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p12_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 3,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T5 — Get Order as Owner (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"p12_order_id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T6 — Get Order as Other Customer (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 ACCESS_DENIED\", () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"ACCESS_DENIED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer2_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "T7 — Accept Unpaid Order (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 PAYMENT_REQUIRED_FOR_ACCEPTANCE\", () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"PAYMENT_REQUIRED_FOR_ACCEPTANCE\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurant_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ACCEPTED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T8 — Illegal Transition PLACED to READY (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 INVALID_ORDER_TRANSITION\", () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"INVALID_ORDER_TRANSITION\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurant_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"READY\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T9 — Cancel PLACED Order as Owner (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 CANCELLED\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"CANCELLED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"CANCELLED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T10a — Replay POST After Cancel (201 PLACED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Replay stays PLACED\", () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"PLACED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p12_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "T10b — GET After Cancel (200 CANCELLED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GET shows CANCELLED\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"CANCELLED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p12_order_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p12_order_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Neg — Missing Idempotency-Key (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 IDEMPOTENCY_KEY_REQUIRED\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"IDEMPOTENCY_KEY_REQUIRED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Neg — Missing JWT (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 INVALID_TOKEN\", () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"INVALID_TOKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "neg-no-jwt",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"restaurant_id\": \"{{restaurant_id}}\",\n  \"items\": [\n    {\n      \"name\": \"Chicken Biryani\",\n      \"quantity\": 2,\n      \"unit_price\": 25000\n    },\n    {\n      \"name\": \"Cold Drink\",\n      \"quantity\": 1,\n      \"unit_price\": 5000\n    }\n  ],\n  \"delivery_location\": {\n    \"lat\": 22.5726,\n    \"lng\": 88.3639\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Neg — Fractional Quantity (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 VALIDATION_ERROR\", () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql(\"VALIDATION_ERROR\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "neg-frac",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"restaurant_id\":\"{{restaurant_id}}\",\"items\":[{\"name\":\"Biryani\",\"quantity\":1.5,\"unit_price\":25000}],\"delivery_location\":{\"lat\":22.5726,\"lng\":88.3639}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 — Phase 13 Payment Webhook & HMAC",
+      "item": [
+        {
+          "name": "01 — Generate Eval Actors (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('customer_token', d.customers[0].token);",
+                  "pm.collectionVariables.set('restaurant_id', d.restaurants[0].id);",
+                  "pm.collectionVariables.set('restaurant_token', d.restaurants[0].token);",
+                  "pm.collectionVariables.set('p13_idem_key', 'p13-' + Date.now());",
+                  "pm.collectionVariables.set('p13_event_id', 'evt_p13_' + Date.now());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"riders\":1,\"restaurants\":1,\"customers\":1,\"near\":{\"lat\":22.5726,\"lng\":88.3639},\"rider_capacity\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 — Create Order (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('p13_order_id', d.id);",
+                  "pm.expect(d.payment_status).to.eql('PENDING');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p13_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"restaurant_id\": \"{{restaurant_id}}\", \"items\": [{\"name\": \"Chicken Biryani\", \"quantity\": 2, \"unit_price\": 25000}, {\"name\": \"Cold Drink\", \"quantity\": 1, \"unit_price\": 5000}], \"delivery_location\": {\"lat\": 22.5726, \"lng\": 88.3639}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03 — Replay Order Creation (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Replay', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('p13_order_id'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{p13_idem_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"restaurant_id\": \"{{restaurant_id}}\", \"items\": [{\"name\": \"Chicken Biryani\", \"quantity\": 2, \"unit_price\": 25000}, {\"name\": \"Cold Drink\", \"quantity\": 1, \"unit_price\": 5000}], \"delivery_location\": {\"lat\": 22.5726, \"lng\": 88.3639}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04 — Attempt Unpaid Acceptance (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 PAYMENT_REQUIRED_FOR_ACCEPTANCE', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql('PAYMENT_REQUIRED_FOR_ACCEPTANCE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurant_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p13_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p13_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ACCEPTED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05 — Invalid Webhook Signature (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_SIGNATURE', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().code).to.eql('INVALID_SIGNATURE');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Signature",
+                "value": "t=1798099200,v1=0000000000000000000000000000000000000000000000000000000000000000",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":\"{{p13_event_id}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p13_order_id}}\",\"amount\":55000}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "06 — Submit Valid Payment Webhook (200)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const ts = Math.floor(Date.now() / 1000).toString();",
+                  "const resolved = pm.variables.replaceIn(pm.request.body.raw);",
+                  "pm.request.body.update(resolved);",
+                  "const mac = CryptoJS.HmacSHA256(ts + '.' + resolved, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + mac });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 SUCCEEDED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().payment_status).to.eql('SUCCEEDED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":\"{{p13_event_id}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p13_order_id}}\",\"amount\":55000}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07a — Replay Identical Payment Event (200 Phase 08 Ack)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const ts = Math.floor(Date.now() / 1000).toString();",
+                  "const resolved = pm.variables.replaceIn(pm.request.body.raw);",
+                  "pm.request.body.update(resolved);",
+                  "const mac = CryptoJS.HmacSHA256(ts + '.' + resolved, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + mac });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 Idempotent Ack', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().payment_status).to.eql('SUCCEEDED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":\"{{p13_event_id}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p13_order_id}}\",\"amount\":55000}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07b — Replay Conflicting Payload Same Event ID (409)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const secret = pm.collectionVariables.get('webhookSecret') || 'whsec_aiopen_r2_test';",
+                  "const ts = Math.floor(Date.now() / 1000).toString();",
+                  "const resolved = pm.variables.replaceIn(pm.request.body.raw);",
+                  "pm.request.body.update(resolved);",
+                  "const mac = CryptoJS.HmacSHA256(ts + '.' + resolved, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.request.headers.upsert({ key: 'X-Signature', value: 't=' + ts + ',v1=' + mac });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 DUPLICATE_PAYMENT_EVENT', () => {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql('DUPLICATE_PAYMENT_EVENT');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "webhook"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":\"{{p13_event_id}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p13_order_id}}\",\"amount\":10000}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08 — Restaurant Accepts Paid Order (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ACCEPTED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('ACCEPTED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurant_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p13_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p13_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ACCEPTED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "09 — Retrieve Updated Order (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ACCEPTED + SUCCEEDED', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('ACCEPTED');",
+                  "  pm.expect(pm.response.json().payment_status).to.eql('SUCCEEDED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customer_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p13_order_id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p13_order_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "10 — Restaurant Marks Order READY (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 READY', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql('READY');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{restaurant_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{p13_order_id}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{p13_order_id}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"READY\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 — Phase 14 Rider Location & Redis GEO",
+      "item": [
+        {
+          "name": "01 — Generate Eval Actors (2R/1Rest/2C)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set('p14_rider1_id', d.riders[0].id);",
+                  "pm.collectionVariables.set('p14_rider1_token', d.riders[0].token);",
+                  "pm.collectionVariables.set('p14_rider2_id', d.riders[1].id);",
+                  "pm.collectionVariables.set('p14_rest_token', d.restaurants[0].token);",
+                  "pm.collectionVariables.set('p14_cust_token', d.customers[0].token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/eval/actors",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "eval",
+                "actors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"riders\":2,\"restaurants\":1,\"customers\":2,\"near\":{\"lat\":22.5726,\"lng\":88.3639},\"rider_capacity\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 — Send Valid Rider Location (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 with updated_at', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().updated_at).to.be.a('string'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "03 — Update Existing Rider Location (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 overwrite', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5735,\"lng\":88.3645}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "04 — Update Another Rider Location (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider2_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider2_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05 — Customer Attempts Rider Update (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_cust_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "06 — Restaurant Attempts Rider Update (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 ACCESS_DENIED', () => { pm.response.to.have.status(403); pm.expect(pm.response.json().code).to.eql('ACCESS_DENIED'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rest_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "07 — Invalid Latitude (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 INVALID_COORDINATES', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('INVALID_COORDINATES'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":89.0,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08 — Missing Longitude (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 INVALID_COORDINATES', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('INVALID_COORDINATES'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "09 — Missing Authentication (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 INVALID_TOKEN', () => { pm.response.to.have.status(401); pm.expect(pm.response.json().code).to.eql('INVALID_TOKEN'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/{{p14_rider1_id}}/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "{{p14_rider1_id}}",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "10 — Invalid Rider UUID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 VALIDATION_ERROR', () => { pm.response.to.have.status(400); pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{p14_rider1_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/riders/not-a-uuid/location",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "riders",
+                "not-a-uuid",
+                "location"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"lat\":22.5726,\"lng\":88.3639}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

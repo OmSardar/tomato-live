@@ -1,0 +1,29 @@
+# Isolated Phase 11 test infrastructure (separate ports & ephemeral data — never touches dev DB).
+name: tomato-phase11-test
+
+services:
+  db-test:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tomato_test
+      POSTGRES_DB: tomato_live_test
+      POSTGRES_PASSWORD: ${TOMATO_TEST_DB_PASSWORD:?Set TOMATO_TEST_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato_test -d tomato_live_test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis-test:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

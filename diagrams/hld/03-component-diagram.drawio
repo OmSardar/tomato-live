@@ -1,0 +1,160 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Component Diagram" id="HLD-03-Component-Diagram">
+    <mxGraphModel dx="1800" dy="1040" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1260" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — Internal UML Component Diagram" vertex="1">
+          <mxGeometry height="46" width="1500" x="60" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="14 Phase 04 modular-monolith modules (offer &amp; assignment modeled as subcomponents inside dispatch) — acyclic dependencies" vertex="1">
+          <mxGeometry height="26" width="1500" x="60" y="62" as="geometry" />
+        </mxCell>
+
+        <!-- Application Boundary -->
+        <mxCell id="app-box" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=2.5;dashed=1;dashPattern=10 5;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" value="«application» Tomato Live Modular Monolith (Spring Boot 4.2.1)" vertex="1">
+          <mxGeometry height="850" width="2080" x="60" y="100" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Entry / Cross-Cutting / Actor Modules -->
+        <mxCell id="c-auth" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="auth&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#312E81&quot;&gt;JWT, RBAC, Ownership&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="250" x="50" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-cust" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="customer&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;Customer Profiles&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="230" x="340" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-rest" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="restaurant&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;Restaurant &amp;amp; Menu Refs&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="240" x="610" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-rider" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="rider&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;Profiles &amp;amp; Capacity&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="240" x="890" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-eval" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="evaluation&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;/api/eval/actors (Env flag)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="260" x="1170" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-admin" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="admin&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;Ops Monitoring &amp;amp; Delays&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="260" x="1470" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-config" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="config&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#475569&quot;&gt;Common Config &amp;amp; Beans&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="250" x="1775" y="62" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: Core Transactional & Domain Modules -->
+        <mxCell id="c-order" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="order&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;Lifecycle State Machine,&lt;br/&gt;Idempotency &amp;amp; Cancellation&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="280" x="50" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c-payment" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="payment&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;HMAC-SHA256 Webhook,&lt;br/&gt;Replay Guard &amp;amp; Confirm&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="280" x="370" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c-location" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="location&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;5s Coordinate Ingestion,&lt;br/&gt;Redis GEO &amp;amp; Freshness&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="280" x="690" y="250" as="geometry" />
+        </mxCell>
+
+        <!-- Dispatch Composite Module (with offer, assignment, queue access subcomponents) -->
+        <mxCell id="c-dispatch" parent="app-box" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2.5;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#78350F;" value="«module» dispatch (Coordinates Async Workers &amp; Transactional Acceptance)" vertex="1">
+          <mxGeometry height="260" width="990" x="50" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-queue" parent="c-dispatch" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="Dispatch Queue Access&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#78350F&quot;&gt;Enqueue, SKIP LOCKED,&lt;br/&gt;Lease Recovery &amp;amp; Retries&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="290" x="30" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-offer" parent="c-dispatch" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="offer (subcomponent)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#78350F&quot;&gt;30s Delivery Offers,&lt;br/&gt;Expiry Sweep &amp;amp; Exclusions&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="290" x="350" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-assign" parent="c-dispatch" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="assignment (subcomponent)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#78350F&quot;&gt;Single Active Assignment &amp;amp;&lt;br/&gt;Atomic Capacity Reservation&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="290" x="670" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-note" parent="c-dispatch" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontStyle=2;fontColor=#78350F;" value="Transactional Coordination: READY transition + dispatch enqueue commit atomically; Offer acceptance locks order → offer → rider in one PG transaction." vertex="1">
+          <mxGeometry height="56" width="930" x="30" y="182" as="geometry" />
+        </mxCell>
+
+        <!-- Tracking Composite Module -->
+        <mxCell id="c-tracking" parent="app-box" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2.5;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#134E4A;" value="«module» tracking" vertex="1">
+          <mxGeometry height="260" width="460" x="1080" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-eta" parent="c-tracking" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="ETA Calculator&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#134E4A&quot;&gt;Haversine Heuristic&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="400" x="30" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-sse" parent="c-tracking" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="SSE Gateway&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#134E4A&quot;&gt;SseEmitter Registry &amp;amp; Heartbeats&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="400" x="30" y="156" as="geometry" />
+        </mxCell>
+
+        <!-- Support Composite Module -->
+        <mxCell id="c-support" parent="app-box" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2.5;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#581C87;" value="«module» support (AI Customer Support)" vertex="1">
+          <mxGeometry height="260" width="445" x="1580" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-tools" parent="c-support" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="Authorized Support Tools&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#6B21A8&quot;&gt;Read-Only &amp;amp; Ownership-Checked&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="385" x="30" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="sub-delay" parent="c-support" style="shape=component;align=center;spacingLeft=28;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#9333EA;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" value="Delay Classifier &amp;amp; Adapter&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#6B21A8&quot;&gt;AiProvider / Fallback / Grounding&lt;/font&gt;" vertex="1">
+          <mxGeometry height="88" width="385" x="30" y="156" as="geometry" />
+        </mxCell>
+
+        <!-- Common Cross-Cutting Bar -->
+        <mxCell id="c-common" parent="app-box" style="shape=component;align=center;spacingLeft=32;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="common — Shared Exceptions, Error DTOs, MDC Correlation IDs &amp; Utilities (Used by all modules; depends on none)" vertex="1">
+          <mxGeometry height="58" width="1975" x="50" y="170" as="geometry" />
+        </mxCell>
+
+        <!-- External Infrastructure (Outside Boundary) -->
+        <mxCell id="inf-pg" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2.5;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0C4A6E;" value="PostgreSQL 17&lt;br/&gt;&lt;font style=&quot;font-size:13px;font-weight:normal&quot;&gt;Authoritative DB + Dispatch Queue&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="460" x="110" y="1025" as="geometry" />
+        </mxCell>
+        <mxCell id="inf-redis" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2.5;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#7F1D1D;" value="Redis 7.4&lt;br/&gt;&lt;font style=&quot;font-size:13px;font-weight:normal&quot;&gt;riders:geo &amp;amp; riders:last_seen&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="400" x="670" y="1025" as="geometry" />
+        </mxCell>
+        <mxCell id="inf-pay" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="Mock Payment Provider&lt;br/&gt;&lt;font style=&quot;font-size:13px;font-weight:normal;color:#475569&quot;&gt;Signed Webhook Source&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="400" x="1170" y="1030" as="geometry" />
+        </mxCell>
+        <mxCell id="inf-ai" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="Gemini AI Provider (Provisional)&lt;br/&gt;&lt;font style=&quot;font-size:13px;font-weight:normal;color:#6B21A8&quot;&gt;External LLM API&lt;/font&gt;" vertex="1">
+          <mxGeometry height="105" width="420" x="1670" y="1030" as="geometry" />
+        </mxCell>
+
+        <!-- Key Dependency Arrows (Acyclic) -->
+        <mxCell id="d-pay-ord" edge="1" parent="app-box" source="c-payment" style="dashed=1;dashPattern=6 3;endArrow=open;endSize=10;html=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="c-order" value="confirm payment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d-ord-disp" edge="1" parent="app-box" source="c-order" style="dashed=1;dashPattern=6 3;endArrow=open;endSize=10;html=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="sub-queue" value="enqueue job (same TX)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d-disp-loc" edge="1" parent="app-box" source="sub-offer" style="dashed=1;dashPattern=6 3;endArrow=open;endSize=10;html=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="c-location" value="discover riders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d-disp-trk" edge="1" parent="app-box" source="c-dispatch" style="dashed=1;dashPattern=6 3;endArrow=open;endSize=10;html=1;exitX=1;exitY=0.1;exitDx=0;exitDy=0;entryX=0;entryY=0.1;entryDx=0;entryDy=0;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="c-tracking" value="after-commit events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d-sup-ord" edge="1" parent="app-box" source="c-support" style="dashed=1;dashPattern=6 3;endArrow=open;endSize=10;html=1;exitX=0;exitY=0.1;exitDx=0;exitDy=0;entryX=1;entryY=0.1;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="c-tracking" value="read ETA/status">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- External connections -->
+        <mxCell id="e-pg" edge="1" parent="1" source="c-dispatch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#0369A1;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="inf-pg" value="JDBC / JPA (TX)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-redis" edge="1" parent="1" source="c-location" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="inf-redis" value="GEOADD / GEOSEARCH">
+          <mxGeometry relative="1" x="0.7" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="505" />
+              <mxPoint x="1120" y="505" />
+              <mxPoint x="1120" y="980" />
+              <mxPoint x="870" y="980" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-pay" edge="1" parent="1" source="inf-pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="c-payment" value="Signed webhook">
+          <mxGeometry relative="1" x="-0.6" as="geometry">
+            <Array as="points">
+              <mxPoint x="1370" y="995" />
+              <mxPoint x="1120" y="995" />
+              <mxPoint x="1120" y="495" />
+              <mxPoint x="570" y="495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ai" edge="1" parent="1" source="c-support" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#9333EA;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="inf-ai" value="HTTPS tool calling">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

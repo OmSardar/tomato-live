@@ -1,0 +1,472 @@
+<mxfile host="65bd71144e">
+    <diagram id="10-tracking-sequence" name="10-tracking-sequence">
+        <mxGraphModel dx="408" dy="568" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2560" pageHeight="1839" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Tomato Live — Live Tracking &amp;amp; 5-Second Location Ingestion Sequence (UML)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="18" width="2460" height="42" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="Subscribe-then-snapshot SSE (zero DB TX held open) • Redis location updates publish directly (not AFTER_COMMIT) • Heartbeat, stale, reconnect &amp;amp; terminal cleanup" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="64" width="2460" height="26" as="geometry"/>
+                </mxCell>
+                <mxCell id="tx-18" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#E0F2FE;fillOpacity=28;strokeColor=#0369A1;strokeWidth=2;dashed=1;dashPattern=8 4;" parent="1" vertex="1">
+                    <mxGeometry x="728" y="306" width="773" height="82" as="geometry"/>
+                </mxCell>
+                <mxCell id="frm-32" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#CCFBF1;fillOpacity=16;strokeColor=#0F766E;strokeWidth=1.8;dashed=0;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="562" width="2380" height="466" as="geometry"/>
+                </mxCell>
+                <mxCell id="frm-56" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;fillOpacity=20;strokeColor=#475569;strokeWidth=1.8;dashed=0;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1054" width="2380" height="72" as="geometry"/>
+                </mxCell>
+                <mxCell id="frm-61" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;fillOpacity=22;strokeColor=#D97706;strokeWidth=1.8;dashed=0;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1140" width="2380" height="72" as="geometry"/>
+                </mxCell>
+                <mxCell id="frm-66" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;fillOpacity=15;strokeColor=#D97706;strokeWidth=1.8;dashed=0;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1228" width="2380" height="126" as="geometry"/>
+                </mxCell>
+                <mxCell id="frm-73" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FEE2E2;fillOpacity=14;strokeColor=#DC2626;strokeWidth=1.8;dashed=0;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1370" width="2380" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-cust" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="174" as="sourcePoint"/>
+                        <mxPoint x="120" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-cust" value="Customer&lt;br&gt;(SSE Client)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="6" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-cust" value="Customer&lt;br&gt;(SSE Client)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="6" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-tctl" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="451" y="174" as="sourcePoint"/>
+                        <mxPoint x="451" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-tctl" value="Tracking Controller&lt;br&gt;/api/orders/{id}/track" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="337" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-tctl" value="Tracking Controller&lt;br&gt;/api/orders/{id}/track" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="337" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-tsvc" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="783" y="174" as="sourcePoint"/>
+                        <mxPoint x="783" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-tsvc" value="Tracking Service&lt;br&gt;(+ EtaCalculator)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="669" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-tsvc" value="Tracking Service&lt;br&gt;(+ EtaCalculator)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="669" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-reg" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1114" y="174" as="sourcePoint"/>
+                        <mxPoint x="1114" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-reg" value="SSE Connection&lt;br&gt;Registry (In-Memory)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1000" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-reg" value="SSE Connection&lt;br&gt;Registry (In-Memory)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1000" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-pg" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1446" y="174" as="sourcePoint"/>
+                        <mxPoint x="1446" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-pg" value="PostgreSQL&lt;br&gt;(Order / Assignment)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1332" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-pg" value="PostgreSQL&lt;br&gt;(Order / Assignment)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1332" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-redis" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1777" y="174" as="sourcePoint"/>
+                        <mxPoint x="1777" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-redis" value="Redis&lt;br&gt;(GEO + last_seen)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1663" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-redis" value="Redis&lt;br&gt;(GEO + last_seen)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1663" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-lsvc" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2109" y="174" as="sourcePoint"/>
+                        <mxPoint x="2109" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-lsvc" value="Location Service&lt;br&gt;/api/riders/me/location" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1995" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-lsvc" value="Location Service&lt;br&gt;/api/riders/me/location" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1995" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="ll-rider" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.5;html=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2440" y="174" as="sourcePoint"/>
+                        <mxPoint x="2440" y="1690" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ph-rider" value="Rider&lt;br&gt;(API Client)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="2326" y="112" width="228" height="62" as="geometry"/>
+                </mxCell>
+                <mxCell id="pf-rider" value="Rider&lt;br&gt;(API Client)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="2326" y="1690" width="228" height="46" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-12" value="" style="rounded=0;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=1.5;opacity=90;" parent="1" vertex="1">
+                    <mxGeometry x="445" y="248" width="12" height="272" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-13" value="" style="rounded=0;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=1.5;opacity=90;" parent="1" vertex="1">
+                    <mxGeometry x="777" y="286" width="12" height="229" as="geometry"/>
+                </mxCell>
+                <mxCell id="act-35" value="" style="rounded=0;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;opacity=90;" parent="1" vertex="1">
+                    <mxGeometry x="2103" y="608" width="12" height="312" as="geometry"/>
+                </mxCell>
+                <mxCell id="div-11" value="Part A — Authorized SSE Subscription &amp;amp; Subscribe-Then-Snapshot Sync (Steps 1–6)  •  No DB Transaction Held on Open Stream" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2.2;dashed=0;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="192" width="2460" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-14" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="126" y="252" as="sourcePoint"/>
+                        <mxPoint x="445" y="252" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-15" value="1. GET /api/orders/{id}/track (JWT: CUSTOMER, Accept: text/event-stream)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="130" y="232" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-16" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="457" y="290" as="sourcePoint"/>
+                        <mxPoint x="777" y="290" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-17" value="2. subscribe(orderId, authCustomerId)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="491" y="270" width="251" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="txl-19" value="Short Read-Only Check (ends immediately)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#0369A1;strokeColor=#0369A1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="1187" y="310" width="306" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-20" value="" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="356" as="sourcePoint"/>
+                        <mxPoint x="1440" y="356" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-21" value="Verify order exists &amp;amp; customerId == authCustomerId (403 if unrelated!)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0369A1;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="885" y="336" width="459" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-22" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#475569;strokeWidth=1.6;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1440" y="380" as="sourcePoint"/>
+                        <mxPoint x="789" y="380" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-23" value="Authorized Order + active Assignment (if any) — TX closed" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#475569;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="925" y="360" width="377" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-24" value="" style="endArrow=block;endFill=1;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="412" as="sourcePoint"/>
+                        <mxPoint x="1108" y="412" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-25" value="3. Register SseEmitter(orderId) BEFORE snapshot (prevents missed events!)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="793" y="392" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-26" value="" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="450" as="sourcePoint"/>
+                        <mxPoint x="1771" y="450" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-27" value="4. Fetch latest rider coords &amp;amp; last_seen (only if assigned)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#DC2626;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="1085" y="430" width="389" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-28" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="783" y="476" as="sourcePoint"/>
+                        <mxPoint x="783" y="494" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="837" y="476"/>
+                            <mxPoint x="837" y="494"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-29" value="5. Sync snapshot + dedupe buffered post-subscribe events" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=3;" parent="1" vertex="1">
+                    <mxGeometry x="843" y="475" width="320" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-30" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="777" y="522" as="sourcePoint"/>
+                        <mxPoint x="126" y="522" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-31" value="6. SSE event: snapshot (orderStatus, assignment, coords, ETA, freshness)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="215" y="502" width="471" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="ftag-33" value="loop" style="shape=offPageConnector;direction=east;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="562" width="68" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="fgrd-34" value="[Every ~5 seconds while rider is online — independent of active orders]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=85;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="164" y="563" width="527" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-36" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2434" y="614" as="sourcePoint"/>
+                        <mxPoint x="2115" y="614" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-37" value="POST /api/riders/me/location (JWT: RIDER, lat, lon)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="2119" y="594" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-38" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2109" y="642" as="sourcePoint"/>
+                        <mxPoint x="2109" y="660" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="2163" y="642"/>
+                            <mxPoint x="2163" y="660"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-39" value="Validate finite coords &amp;amp; Redis GEO lat ∈ [-85.05112878, 85.05112878]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=3;" parent="1" vertex="1">
+                    <mxGeometry x="2169" y="641" width="320" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-40" value="" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2103" y="692" as="sourcePoint"/>
+                        <mxPoint x="1783" y="692" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-41" value="GEOADD riders:geo (lon, lat, riderId) + HSET riders:last_seen (ts)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#DC2626;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="1787" y="672" width="312" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-42" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#475569;strokeWidth=1.6;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1783" y="726" as="sourcePoint"/>
+                        <mxPoint x="2103" y="726" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-43" value="OK (no PostgreSQL write on 5s hot path!)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#475569;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="1808" y="706" width="270" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-44" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#D97706;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="2103" y="764" as="sourcePoint"/>
+                        <mxPoint x="789" y="764" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-45" value="Publish RiderLocationUpdatedEvent  [AFTER Redis OK — NOT @TransactionalEventListener!]" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#D97706;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="1166" y="744" width="559" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-46" value="" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="802" as="sourcePoint"/>
+                        <mxPoint x="1440" y="802" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-47" value="Find active assignments for riderId (short read-only query)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0369A1;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="919" y="782" width="389" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-48" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#475569;strokeWidth=1.6;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1440" y="836" as="sourcePoint"/>
+                        <mxPoint x="789" y="836" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-49" value="Active orderIds + destination coordinates (empty if idle rider)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#475569;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="907" y="816" width="414" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-50" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="783" y="862" as="sourcePoint"/>
+                        <mxPoint x="783" y="880" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="837" y="862"/>
+                            <mxPoint x="837" y="880"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-51" value="HaversineEtaCalculator.calculateEta(DeliveryContext)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=3;" parent="1" vertex="1">
+                    <mxGeometry x="843" y="861" width="320" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-52" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="912" as="sourcePoint"/>
+                        <mxPoint x="1108" y="912" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-53" value="Publish rider_location + eta_updated to authorized orderId emitters" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="793" y="892" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-54" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1108" y="950" as="sourcePoint"/>
+                        <mxPoint x="126" y="950" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-55" value="SSE event: rider_location + event: eta_updated (only assigned order's owner!)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="365" y="930" width="503" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="ftag-57" value="opt" style="shape=offPageConnector;direction=east;whiteSpace=wrap;html=1;fillColor=#475569;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1054" width="58" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="fgrd-58" value="[Periodic heartbeat — keep-alive through reverse proxies]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=85;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="154" y="1055" width="429" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-59" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#475569;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1108" y="1106" as="sourcePoint"/>
+                        <mxPoint x="126" y="1106" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-60" value=": keep-alive heartbeat comment every 15–30s (detect dead sockets)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#475569;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="403" y="1086" width="427" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="ftag-62" value="opt" style="shape=offPageConnector;direction=east;whiteSpace=wrap;html=1;fillColor=#D97706;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1140" width="58" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="fgrd-63" value="[Stale location detected: now - last_seen ≥ 60s]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=85;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="154" y="1141" width="366" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-64" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#D97706;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="777" y="1192" as="sourcePoint"/>
+                        <mxPoint x="126" y="1192" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-65" value="SSE event: rider_offline (rider excluded from new dispatch offers)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#D97706;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="234" y="1172" width="433" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="ftag-67" value="alt" style="shape=offPageConnector;direction=east;whiteSpace=wrap;html=1;fillColor=#D97706;strokeColor=#D97706;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1228" width="58" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="fgrd-68" value="[Client disconnect / proxy max-duration timeout (e.g., Railway 15 min cap)]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=85;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="154" y="1229" width="555" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-69" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#D97706;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="126" y="1278" as="sourcePoint"/>
+                        <mxPoint x="1108" y="1278" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-70" value="Stream closed / network drop → onCompletion / onTimeout removes SseEmitter" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#D97706;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="374" y="1258" width="484" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-71" value="" style="endArrow=block;endFill=1;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="126" y="1322" as="sourcePoint"/>
+                        <mxPoint x="445" y="1322" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-72" value="Client reconnects with GET /api/orders/{id}/track → repeats Part A (fresh authoritative snapshot!)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="130" y="1302" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="ftag-74" value="alt" style="shape=offPageConnector;direction=east;whiteSpace=wrap;html=1;fillColor=#DC2626;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#FFFFFF;align=center;verticalAlign=middle;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1370" width="58" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="fgrd-75" value="[Terminal event: Order DELIVERED or CANCELLED (after PG COMMIT)]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontStyle=1;fontColor=#0F172A;fillColor=#FFFFFF;fillOpacity=85;spacingLeft=6;" parent="1" vertex="1">
+                    <mxGeometry x="154" y="1371" width="478" height="22" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-76" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#0F766E;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1440" y="1424" as="sourcePoint"/>
+                        <mxPoint x="789" y="1424" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-77" value="@TransactionalEventListener(AFTER_COMMIT): OrderDeliveredEvent / OrderCancelledEvent" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#0F766E;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="840" y="1404" width="547" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-78" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=7 4;strokeColor=#DC2626;strokeWidth=2;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="789" y="1464" as="sourcePoint"/>
+                        <mxPoint x="1108" y="1464" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-79" value="Send terminal SSE event: delivered OR cancelled" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#DC2626;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="793" y="1444" width="311" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="m-80" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=5 4;strokeColor=#DC2626;strokeWidth=1.6;html=1;rounded=0;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1108" y="1502" as="sourcePoint"/>
+                        <mxPoint x="126" y="1502" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ml-81" value="Complete emitter &amp;amp; remove from registry (tracking terminates cleanly; zero leaks)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=11;fontColor=#DC2626;fillColor=#FFFFFF;fillOpacity=92;spacingLeft=2;spacingRight=2;" parent="1" vertex="1">
+                    <mxGeometry x="352" y="1482" width="528" height="19" as="geometry"/>
+                </mxCell>
+                <mxCell id="note-82" value="Architecture Notes: (1) Long-lived SSE streams hold ZERO database connections or transactions. (2) In-memory registry serves single-instance MVP; multi-instance future scaling adds Redis Pub/Sub fan-out (ADR-006). (3) Pre-assignment orders stream status snapshots without unrelated rider coordinates." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;fontFamily=Arial;fontSize=11;fontColor=#0F172A;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=8;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="1546" width="2440" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend-box" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="1740" width="2460" height="50" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg-sync" value="" style="endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="80" y="1765" as="sourcePoint"/>
+                        <mxPoint x="142" y="1765" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lgt-sync" value="Synchronous call" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="150" y="1753" width="195" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg-async" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#D97706;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="365" y="1765" as="sourcePoint"/>
+                        <mxPoint x="427" y="1765" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lgt-async" value="Async / post-commit event" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="435" y="1753" width="195" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg-ret" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#475569;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="650" y="1765" as="sourcePoint"/>
+                        <mxPoint x="712" y="1765" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lgt-ret" value="Return / acknowledgement" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="720" y="1753" width="195" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lg-err" value="" style="endArrow=open;endFill=0;dashed=1;dashPattern=6 4;strokeColor=#DC2626;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="935" y="1765" as="sourcePoint"/>
+                        <mxPoint x="997" y="1765" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="lgt-err" value="Rejected / error / rollback" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1005" y="1753" width="195" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgs-tx" value="" style="rounded=0;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.8;dashed=1;dashPattern=6 3;" parent="1" vertex="1">
+                    <mxGeometry x="1220" y="1755" width="28" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgst-tx" value="DB Transaction (READ COMMITTED)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1256" y="1753" width="245" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgs-alt" value="" style="rounded=0;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.8;" parent="1" vertex="1">
+                    <mxGeometry x="1535" y="1755" width="28" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgst-alt" value="alt / loop / opt UML frame" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1571" y="1753" width="245" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgs-fail" value="" style="rounded=0;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;" parent="1" vertex="1">
+                    <mxGeometry x="1850" y="1755" width="28" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="lgst-fail" value="Proposed / optional / conflict path" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1886" y="1753" width="245" height="24" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

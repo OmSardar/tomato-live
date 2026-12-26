@@ -1,0 +1,297 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Domain Class Diagram" id="LLD-01-Domain-Classes">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2560" pageHeight="1440" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — UML Domain Class Diagram (13 Core Entities)" vertex="1">
+          <mxGeometry height="42" width="1700" x="50" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="Three-compartment UML classes • Historical vs. active/pending uniqueness distinguished • No Java inheritance misused for DB relationships" vertex="1">
+          <mxGeometry height="26" width="1800" x="50" y="66" as="geometry" />
+        </mxCell>
+
+        <!-- Row 1: Top Center User -->
+        <mxCell id="cls-user" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="User" vertex="1">
+          <mxGeometry height="156" width="320" x="1120" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user-a" parent="cls-user" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#0F172A;" value="- id: UUID&lt;br/&gt;- email: String&lt;br/&gt;- passwordHash: String (opt)&lt;br/&gt;- role: Role&lt;br/&gt;- enabled: boolean&lt;br/&gt;- createdAt: Instant" vertex="1">
+          <mxGeometry height="94" width="320" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user-l" parent="cls-user" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="6" width="320" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-user-m" parent="cls-user" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ hasRole(role: Role): boolean" vertex="1">
+          <mxGeometry height="24" width="320" y="132" as="geometry" />
+        </mxCell>
+
+        <!-- Row 2: Customer (Upper Left), Restaurant (Upper Center), Rider (Upper Right) -->
+        <mxCell id="cls-customer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="Customer" vertex="1">
+          <mxGeometry height="140" width="320" x="480" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer-a" parent="cls-customer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- userId: UUID&lt;br/&gt;- name: String&lt;br/&gt;- phone: String&lt;br/&gt;- createdAt: Instant" vertex="1">
+          <mxGeometry height="78" width="320" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer-l" parent="cls-customer" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="320" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-customer-m" parent="cls-customer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ ownsOrder(order: Order): boolean" vertex="1">
+          <mxGeometry height="24" width="320" y="116" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-restaurant" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="Restaurant" vertex="1">
+          <mxGeometry height="156" width="320" x="1120" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-restaurant-a" parent="cls-restaurant" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- userId: UUID&lt;br/&gt;- name: String&lt;br/&gt;- latitude: double&lt;br/&gt;- longitude: double&lt;br/&gt;- active: boolean" vertex="1">
+          <mxGeometry height="94" width="320" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-restaurant-l" parent="cls-restaurant" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="320" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-restaurant-m" parent="cls-restaurant" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ isOpenForOrders(): boolean" vertex="1">
+          <mxGeometry height="24" width="320" y="132" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-rider" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="Rider" vertex="1">
+          <mxGeometry height="174" width="320" x="1760" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-rider-a" parent="cls-rider" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- userId: UUID&lt;br/&gt;- capacity: int&lt;br/&gt;- activeOrders: int&lt;br/&gt;- enabled: boolean&lt;br/&gt;- createdAt, updatedAt: Instant" vertex="1">
+          <mxGeometry height="96" width="320" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-rider-l" parent="cls-rider" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="320" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-rider-m" parent="cls-rider" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ hasAvailableCapacity(): boolean&lt;br/&gt;+ increment/decrementActive(): void" vertex="1">
+          <mxGeometry height="40" width="320" y="134" as="geometry" />
+        </mxCell>
+
+        <!-- Row 3: Middle Left (OrderItem, IdempotencyRecord), Center (Order), Middle Right (DeliveryOffer, DeliveryAssignment) -->
+        <mxCell id="cls-item" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="OrderItem" vertex="1">
+          <mxGeometry height="156" width="310" x="80" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-item-a" parent="cls-item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- itemName: String&lt;br/&gt;- quantity: int&lt;br/&gt;- unitPriceMinor: long&lt;br/&gt;- lineTotalMinor: long" vertex="1">
+          <mxGeometry height="94" width="310" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-item-l" parent="cls-item" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="310" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-item-m" parent="cls-item" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ computeLineTotal(): long" vertex="1">
+          <mxGeometry height="24" width="310" y="132" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-idem" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="IdempotencyRecord" vertex="1">
+          <mxGeometry height="190" width="330" x="480" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-idem-a" parent="cls-idem" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- customerId: UUID&lt;br/&gt;- idempotencyKey: String&lt;br/&gt;- requestHash: String&lt;br/&gt;- orderId: UUID (nullable on claim)&lt;br/&gt;- responseBody: String&lt;br/&gt;- responseStatus: Integer&lt;br/&gt;- createdAt: Instant" vertex="1">
+          <mxGeometry height="128" width="330" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-idem-l" parent="cls-idem" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="330" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-idem-m" parent="cls-idem" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ matchesHash(hash: String): boolean" vertex="1">
+          <mxGeometry height="24" width="330" y="166" as="geometry" />
+        </mxCell>
+
+        <!-- Central Entity: Order -->
+        <mxCell id="cls-order" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=36;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=3;fontFamily=Arial;fontSize=17;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="Order (Central Aggregate)" vertex="1">
+          <mxGeometry height="246" width="380" x="1090" y="545" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-order-a" parent="cls-order" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- customerId: UUID&lt;br/&gt;- restaurantId: UUID&lt;br/&gt;- status: OrderStatus&lt;br/&gt;- totalMinor: long&lt;br/&gt;- currency: String&lt;br/&gt;- deliveryLatitude: double&lt;br/&gt;- deliveryLongitude: double&lt;br/&gt;- placedAt, acceptedAt, readyAt: Instant&lt;br/&gt;- pickedUpAt, deliveredAt, cancelledAt: Instant" vertex="1">
+          <mxGeometry height="156" width="380" y="36" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-order-l" parent="cls-order" style="line;strokeWidth=2;strokeColor=#1D4ED8;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="380" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-order-m" parent="cls-order" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=10;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ canTransitionTo(next: OrderStatus): boolean&lt;br/&gt;+ isDispatchEligible(): boolean&lt;br/&gt;+ isTerminal(): boolean" vertex="1">
+          <mxGeometry height="48" width="380" y="198" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-offer" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="DeliveryOffer" vertex="1">
+          <mxGeometry height="206" width="330" x="1755" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-offer-a" parent="cls-offer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- riderId: UUID&lt;br/&gt;- status: OfferStatus&lt;br/&gt;- distanceMeters: int&lt;br/&gt;- attemptNumber: int&lt;br/&gt;- createdAt, expiresAt: Instant&lt;br/&gt;- acceptedAt: Instant (nullable)" vertex="1">
+          <mxGeometry height="128" width="330" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-offer-l" parent="cls-offer" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="330" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-offer-m" parent="cls-offer" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ isValidAt(now: Instant): boolean&lt;br/&gt;  [status == PENDING &amp;amp; now &amp;lt; expiresAt]" vertex="1">
+          <mxGeometry height="40" width="330" y="166" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-assign" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="DeliveryAssignment" vertex="1">
+          <mxGeometry height="180" width="330" x="2155" y="555" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-assign-a" parent="cls-assign" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- riderId: UUID&lt;br/&gt;- offerId: UUID&lt;br/&gt;- assignedAt: Instant&lt;br/&gt;- endedAt: Instant (nullable)&lt;br/&gt;- endReason: AssignmentEndReason" vertex="1">
+          <mxGeometry height="114" width="330" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-assign-l" parent="cls-assign" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="330" y="146" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-assign-m" parent="cls-assign" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ isActive(): boolean [endedAt == null]" vertex="1">
+          <mxGeometry height="28" width="330" y="152" as="geometry" />
+        </mxCell>
+
+        <!-- Row 4: Bottom Left (Payment, PaymentEvent), Center (OrderStatusHistory), Right (DispatchJob) -->
+        <mxCell id="cls-payment" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="Payment" vertex="1">
+          <mxGeometry height="170" width="310" x="80" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-payment-a" parent="cls-payment" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- status: PaymentStatus&lt;br/&gt;- amountMinor: long&lt;br/&gt;- currency: String&lt;br/&gt;- providerRef: String&lt;br/&gt;- updatedAt: Instant" vertex="1">
+          <mxGeometry height="108" width="310" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-payment-l" parent="cls-payment" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="310" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-payment-m" parent="cls-payment" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ isSucceeded(): boolean" vertex="1">
+          <mxGeometry height="24" width="310" y="146" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-pevt" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="PaymentEvent" vertex="1">
+          <mxGeometry height="170" width="330" x="480" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-pevt-a" parent="cls-pevt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- provider: String&lt;br/&gt;- providerEventId: String (unique)&lt;br/&gt;- eventType: String&lt;br/&gt;- payloadHash: String&lt;br/&gt;- receivedAt: Instant" vertex="1">
+          <mxGeometry height="108" width="330" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-pevt-l" parent="cls-pevt" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="330" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-pevt-m" parent="cls-pevt" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="+ isDuplicateOf(hash: String): boolean" vertex="1">
+          <mxGeometry height="24" width="330" y="146" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-hist" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="OrderStatusHistory" vertex="1">
+          <mxGeometry height="170" width="360" x="1100" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-hist-a" parent="cls-hist" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- fromStatus: OrderStatus (nullable)&lt;br/&gt;- toStatus: OrderStatus&lt;br/&gt;- changedByUserId: UUID&lt;br/&gt;- changedByRole: Role&lt;br/&gt;- changedAt: Instant" vertex="1">
+          <mxGeometry height="108" width="360" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-hist-l" parent="cls-hist" style="line;strokeWidth=1.5;strokeColor=#2563EB;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="360" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-hist-m" parent="cls-hist" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#1E3A8A;" value="(Immutable append-only audit entry)" vertex="1">
+          <mxGeometry height="24" width="360" y="146" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls-job" parent="1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=15;fontColor=#0F172A;swimlaneFillColor=#FFFFFF;" value="DispatchJob" vertex="1">
+          <mxGeometry height="224" width="350" x="1755" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-job-a" parent="cls-job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;" value="- id: UUID&lt;br/&gt;- orderId: UUID&lt;br/&gt;- status: DispatchJobStatus&lt;br/&gt;- attemptCount: int&lt;br/&gt;- availableAt: Instant&lt;br/&gt;- claimedAt: Instant (nullable)&lt;br/&gt;- claimExpiresAt: Instant (nullable)&lt;br/&gt;- claimToken: UUID (nullable)&lt;br/&gt;- lastError: String (nullable)&lt;br/&gt;- createdAt, updatedAt: Instant" vertex="1">
+          <mxGeometry height="160" width="350" y="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-job-l" parent="cls-job" style="line;strokeWidth=1.5;strokeColor=#D97706;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="6" width="350" y="192" as="geometry" />
+        </mxCell>
+        <mxCell id="cls-job-m" parent="cls-job" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontColor=#78350F;" value="+ isOwnedBy(token: UUID): boolean" vertex="1">
+          <mxGeometry height="26" width="350" y="198" as="geometry" />
+        </mxCell>
+
+        <!-- UML Constraint Notes -->
+        <mxCell id="note-invariants" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;align=left;spacingLeft=16;fontFamily=Arial;fontSize=13;fontColor=#78350F;" value="&lt;b&gt;UML Domain Constraints (DB-Enforced):&lt;/b&gt;&lt;br/&gt;• At most &lt;b&gt;one active assignment&lt;/b&gt; per order (historical 0..*, active where endedAt == null ≤ 1).&lt;br/&gt;• At most &lt;b&gt;one pending offer&lt;/b&gt; per order (sequential offer policy; historical 0..*, PENDING ≤ 1).&lt;br/&gt;• &lt;b&gt;0 ≤ activeOrders ≤ capacity&lt;/b&gt; on Rider (latest coordinates &amp;amp; freshness stored in Redis).&lt;br/&gt;• IdempotencyRecord business key: UNIQUE(&lt;code&gt;customerId, idempotencyKey&lt;/code&gt;).&lt;br/&gt;• Offer expiration: &lt;code&gt;expiresAt = createdAt + 30s&lt;/code&gt;; valid iff PENDING &amp;amp; now &amp;lt; expiresAt." vertex="1">
+          <mxGeometry height="150" width="900" x="80" y="1215" as="geometry" />
+        </mxCell>
+        <mxCell id="note-money" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;align=left;spacingLeft=16;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Cardinality &amp;amp; Representation Notes:&lt;/b&gt;&lt;br/&gt;• Filled diamond (◆) = Composition (child lifetime owned by Order).&lt;br/&gt;• Solid line = Association (FK relationship, &lt;b&gt;NOT&lt;/b&gt; Java inheritance).&lt;br/&gt;• Monetary values use integer minor units (&lt;code&gt;long&lt;/code&gt;) internally; verify external API contract.&lt;br/&gt;• Getters, setters &amp;amp; boilerplate constructors omitted for readability." vertex="1">
+          <mxGeometry height="150" width="760" x="1120" y="1215" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships (17 verified relationships) -->
+        <mxCell id="r-u-c" edge="1" parent="1" source="cls-user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-customer" value="1 — 0..1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="640" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-u-rest" edge="1" parent="1" source="cls-user" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-restaurant" value="1 — 0..1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-u-rid" edge="1" parent="1" source="cls-user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-rider" value="1 — 0..1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1920" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-c-o" edge="1" parent="1" source="cls-customer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;strokeColor=#2563EB;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-order" value="1 — 0..*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="955" y="365" />
+              <mxPoint x="955" y="594" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-rest-o" edge="1" parent="1" source="cls-restaurant" style="html=1;strokeColor=#2563EB;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-order" value="1 — 0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-c-idem" edge="1" parent="1" source="cls-customer" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-idem" value="1 — 0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-idem-o" edge="1" parent="1" source="cls-idem" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-order" value="0..1 — 0..1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-o-item" edge="1" parent="1" source="cls-order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#1D4ED8;strokeWidth=2;startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-item" value="1 — 1..*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="955" y="754" />
+              <mxPoint x="955" y="785" />
+              <mxPoint x="235" y="785" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-o-pay" edge="1" parent="1" source="cls-order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#1D4ED8;strokeWidth=2;startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-payment" value="1 — 1">
+          <mxGeometry relative="1" x="0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="1128" y="835" />
+              <mxPoint x="235" y="835" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-o-pevt" edge="1" parent="1" source="cls-order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.28;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-pevt" value="1 — 0..*">
+          <mxGeometry relative="1" x="0.3" as="geometry">
+            <Array as="points">
+              <mxPoint x="1196" y="868" />
+              <mxPoint x="645" y="868" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-o-hist" edge="1" parent="1" source="cls-order" style="html=1;strokeColor=#1D4ED8;strokeWidth=2;startArrow=diamondThin;startFill=1;startSize=14;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-hist" value="1 — 1..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-o-job" edge="1" parent="1" source="cls-order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#D97706;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-job" value="1 — 0..*">
+          <mxGeometry relative="1" x="0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="1394" y="855" />
+              <mxPoint x="1930" y="855" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-o-off" edge="1" parent="1" source="cls-order" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-offer" value="1 — 0..* (≤1 PENDING)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-o-assign" edge="1" parent="1" source="cls-order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#1D4ED8;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-assign" value="1 — 0..* (≤1 active)">
+          <mxGeometry relative="1" x="0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="1635" y="730" />
+              <mxPoint x="1635" y="805" />
+              <mxPoint x="2320" y="805" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-rid-off" edge="1" parent="1" source="cls-rider" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-offer" value="1 — 0..*">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-rid-assign" edge="1" parent="1" source="cls-rider" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-assign" value="1 — 0..*">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2320" y="382" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r-off-assign" edge="1" parent="1" source="cls-offer" style="html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=none;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="cls-assign" value="1 — 0..1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

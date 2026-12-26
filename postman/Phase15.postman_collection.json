@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "Tomato Live — Phase 15 Async Dispatch & Offers",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "18-request end-to-end Phase 15 workflow (M4 + G1) with dynamic HMAC signing and bounded async offer polling. No real credentials committed."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8080" },
+    { "key": "webhookSecret", "value": "whsec_aiopen_r2_test" }
+  ],
+  "item": [
+    {
+      "name": "01 — Generate Eval Actors (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const d = pm.response.json();",
+              "pm.collectionVariables.set('customer_token', d.customers[0].token);",
+              "pm.collectionVariables.set('restaurant_id', d.restaurants[0].id);",
+              "pm.collectionVariables.set('restaurant_token', d.restaurants[0].token);",
+              "pm.collectionVariables.set('rider1_id', d.riders[0].id);",
+              "pm.collectionVariables.set('rider1_token', d.riders[0].token);",
+              "pm.collectionVariables.set('rider2_id', d.riders[1].id);",
+              "pm.collectionVariables.set('rider2_token', d.riders[1].token);",
+              "pm.collectionVariables.set('p15_idem', 'p15-' + Date.now());",
+              "pm.collectionVariables.set('p15_event', 'evt_p15_' + Date.now());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"riders\":2,\"restaurants\":1,\"customers\":1,\"near\":{\"lat\":22.5726,\"lng\":88.3639},\"rider_capacity\":2}" },
+        "url": { "raw": "{{baseUrl}}/api/eval/actors", "host": ["{{baseUrl}}"], "path": ["api", "eval", "actors"] }
+      }
+    },
+    {
+      "name": "02 — Create Order (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('p15_order_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{p15_idem}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"restaurant_id\":\"{{restaurant_id}}\",\"items\":[{\"name\":\"Chicken Biryani\",\"quantity\":2,\"unit_price\":25000},{\"name\":\"Cold Drink\",\"quantity\":1,\"unit_price\":5000}],\"delivery_location\":{\"lat\":22.5726,\"lng\":88.3639}}" },
+        "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "03 — Replay Order Creation (201)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('201 Replay', () => pm.response.to.have.status(201));", "pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('p15_order_id'));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{p15_idem}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"restaurant_id\":\"{{restaurant_id}}\",\"items\":[{\"name\":\"Chicken Biryani\",\"quantity\":2,\"unit_price\":25000},{\"name\":\"Cold Drink\",\"quantity\":1,\"unit_price\":5000}],\"delivery_location\":{\"lat\":22.5726,\"lng\":88.3639}}" },
+        "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+      }
+    },
+    {
+      "name": "04 — Attempt Unpaid Acceptance (409)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409 PAYMENT_REQUIRED_FOR_ACCEPTANCE', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('PAYMENT_REQUIRED_FOR_ACCEPTANCE'); });"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{restaurant_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"ACCEPTED\"}" },
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}", "status"] }
+      }
+    },
+    {
+      "name": "05 — Submit Invalid Payment Signature (401)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('401 INVALID_SIGNATURE', () => pm.response.to.have.status(401));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Signature", "value": "t=1798099200,v1=0000000000000000000000000000000000000000000000000000000000000000" }],
+        "body": { "mode": "raw", "raw": "{\"id\":\"{{p15_event}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p15_order_id}}\",\"amount\":55000}}" },
+        "url": { "raw": "{{baseUrl}}/api/payments/webhook", "host": ["{{baseUrl}}"], "path": ["api", "payments", "webhook"] }
+      }
+    },
+    {
+      "name": "06 — Submit Valid Payment (200)",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const s=pm.collectionVariables.get('webhookSecret');", "const ts=Math.floor(Date.now()/1000).toString();", "const body=pm.variables.replaceIn(pm.request.body.raw);", "pm.request.body.update(body);", "const sig=CryptoJS.HmacSHA256(ts+'.'+body,s).toString(CryptoJS.enc.Hex);", "pm.request.headers.upsert({key:'X-Signature',value:'t='+ts+',v1='+sig});"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 SUCCEEDED', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().payment_status).to.eql('SUCCEEDED'); });"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"id\":\"{{p15_event}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p15_order_id}}\",\"amount\":55000}}" },
+        "url": { "raw": "{{baseUrl}}/api/payments/webhook", "host": ["{{baseUrl}}"], "path": ["api", "payments", "webhook"] }
+      }
+    },
+    {
+      "name": "07 — Replay Payment Event (Phase 08 policy: 200 idempotent ack)",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const s=pm.collectionVariables.get('webhookSecret');", "const ts=Math.floor(Date.now()/1000).toString();", "const body=pm.variables.replaceIn(pm.request.body.raw);", "pm.request.body.update(body);", "const sig=CryptoJS.HmacSHA256(ts+'.'+body,s).toString(CryptoJS.enc.Hex);", "pm.request.headers.upsert({key:'X-Signature',value:'t='+ts+',v1='+sig});"] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 idempotent ack (Phase 08)', () => pm.response.to.have.status(200));"] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"id\":\"{{p15_event}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p15_order_id}}\",\"amount\":55000}}" },
+        "url": { "raw": "{{baseUrl}}/api/payments/webhook", "host": ["{{baseUrl}}"], "path": ["api", "payments", "webhook"] }
+      }
+    },
+    {
+      "name": "08 — Restaurant Accepts Order (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 ACCEPTED', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{restaurant_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"ACCEPTED\"}" },
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}", "status"] }
+      }
+    },
+    {
+      "name": "09 — Refresh Rider 1 Location (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{rider1_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"lat\":22.5726,\"lng\":88.3639}" },
+        "url": { "raw": "{{baseUrl}}/api/riders/{{rider1_id}}/location", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{rider1_id}}", "location"] }
+      }
+    },
+    {
+      "name": "10 — Restaurant Marks Order READY (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 READY', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{restaurant_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"READY\"}" },
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}", "status"] }
+      }
+    },
+    {
+      "name": "11 — Retrieve Matching Rider Offer (Bounded Poll, 200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const orderId = pm.collectionVariables.get('p15_order_id');",
+              "const base = pm.collectionVariables.get('baseUrl');",
+              "const candidates = [{id:pm.collectionVariables.get('rider1_id'),tok:pm.collectionVariables.get('rider1_token')},{id:pm.collectionVariables.get('rider2_id'),tok:pm.collectionVariables.get('rider2_token')}];",
+              "const d = pm.response.json();",
+              "const match = (d.offers || []).find(o => o.order_id === orderId);",
+              "if (match) { pm.collectionVariables.set('assigned_rider_id', candidates[0].id); pm.collectionVariables.set('assigned_rider_token', candidates[0].tok); pm.collectionVariables.set('p15_offer_id', match.offer_id); }",
+              "else {",
+              "  const poll = (attempt) => {",
+              "    if (attempt >= 8) return;",
+              "    const c = candidates[attempt % 2];",
+              "    pm.sendRequest({url:base+'/api/riders/'+c.id+'/offers',method:'GET',header:{Authorization:'Bearer '+c.tok}}, (err,res) => {",
+              "      if (!err && res.code === 200) { const hit = (res.json().offers||[]).find(o => o.order_id === orderId); if (hit) { pm.collectionVariables.set('assigned_rider_id',c.id); pm.collectionVariables.set('assigned_rider_token',c.tok); pm.collectionVariables.set('p15_offer_id',hit.offer_id); return; } }",
+              "      setTimeout(() => poll(attempt + 1), 300);",
+              "    });",
+              "  };",
+              "  poll(1);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{rider1_token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/riders/{{rider1_id}}/offers", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{rider1_id}}", "offers"] }
+      }
+    },
+    {
+      "name": "12 — Accept Delivery Offer (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().offer_id).to.eql(pm.collectionVariables.get('p15_offer_id'));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{assigned_rider_token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_rider_id}}/offers/{{p15_offer_id}}/accept", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_rider_id}}", "offers", "{{p15_offer_id}}", "accept"] }
+      }
+    },
+    {
+      "name": "13 — Confirm Active Assignment (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 READY + assigned rider', () => { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.status).to.eql('READY'); pm.expect(j.rider_id).to.eql(pm.collectionVariables.get('assigned_rider_id')); });"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}"] }
+      }
+    },
+    {
+      "name": "14 — Rider Picks Up Food (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 PICKED_UP', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{assigned_rider_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"PICKED_UP\"}" },
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}", "status"] }
+      }
+    },
+    {
+      "name": "15 — Rider Updates Location (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{assigned_rider_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"lat\":22.5740,\"lng\":88.3650}" },
+        "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_rider_id}}/location", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_rider_id}}", "location"] }
+      }
+    },
+    {
+      "name": "16 — Rider Delivers Order (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 DELIVERED', () => pm.response.to.have.status(200));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{assigned_rider_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}", "status"] }
+      }
+    },
+    {
+      "name": "17 — Confirm Delivered Order (200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('200 DELIVERED', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('DELIVERED'); });"] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/orders/{{p15_order_id}}", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p15_order_id}}"] }
+      }
+    },
+    {
+      "name": "18 — Attempt Old Offer Acceptance (409)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('409 Conflict', () => pm.response.to.have.status(409));"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{assigned_rider_token}}" }],
+        "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_rider_id}}/offers/{{p15_offer_id}}/accept", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_rider_id}}", "offers", "{{p15_offer_id}}", "accept"] }
+      }
+    }
+  ]
+}

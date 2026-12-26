@@ -1,0 +1,84 @@
+<mxfile host="app.diagrams.net" modified="2026-12-25T19:35:00.000Z" agent="Tomato Live Phase 14" version="24.7.17" type="device">
+  <diagram id="rider-location-seq" name="Rider Location &amp; Discovery Sequence">
+    <mxGraphModel dx="2160" dy="1340" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2160" pageHeight="1340" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Tomato Live — Rider Location Ingestion, Discovery &amp; Cleanup Sequence (Phase 14 / M3)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="60" y="24" width="2040" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Redis GEO (riders:geo) + Heartbeat ZSET (riders:last_seen) · Atomic Lua TIME Scripts · 60s Offline Cutoff · Batched PostgreSQL Availability" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="60" y="68" width="2040" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- 8 Participant Headers -->
+        <mxCell id="p_rider" value="Rider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="180" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ctrl" value="LocationController" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="290" y="120" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_auth" value="CurrentUserService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="550" y="120" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_store" value="RiderLocationStore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="810" y="120" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_redis" value="Redis 7.4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="120" width="180" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_cand" value="RiderCandidateService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1330" y="120" width="210" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_pg" value="PostgreSQL 17" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1610" y="120" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p_disp" value="Dispatch Worker&#xa;(Future Phase 15)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1870" y="120" width="230" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="l_rider" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="130" y="178" as="sourcePoint" /><mxPoint x="130" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_ctrl" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="385" y="178" as="sourcePoint" /><mxPoint x="385" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_auth" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="645" y="178" as="sourcePoint" /><mxPoint x="645" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_store" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="905" y="178" as="sourcePoint" /><mxPoint x="905" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_redis" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1170" y="178" as="sourcePoint" /><mxPoint x="1170" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_cand" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1435" y="178" as="sourcePoint" /><mxPoint x="1435" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_pg" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1705" y="178" as="sourcePoint" /><mxPoint x="1705" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="l_disp" style="endArrow=none;dashed=1;strokeColor=#D97706;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1985" y="178" as="sourcePoint" /><mxPoint x="1985" y="1220" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- Section 1: Location Ping -->
+        <mxCell id="m1" value="1. POST /api/riders/{id}/location (Bearer RIDER JWT, lat, lng)" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="130" y="230" as="sourcePoint" /><mxPoint x="385" y="230" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m2" value="2. requireOwner(jwt, RIDER, id) + @Valid bounds" style="endArrow=block;endFill=1;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="385" y="290" as="sourcePoint" /><mxPoint x="645" y="290" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m3" value="3. update(riderId, point)" style="endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="385" y="350" as="sourcePoint" /><mxPoint x="905" y="350" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m4" value="4. Lua: TIME -&gt; GEOADD(lng,lat,id) + ZADD(now,id)" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="905" y="410" as="sourcePoint" /><mxPoint x="1170" y="410" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m5" value="5. 200 OK { updated_at: Redis server UTC ms }" style="endArrow=open;dashed=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1170" y="470" as="sourcePoint" /><mxPoint x="130" y="470" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- Section Divider: Candidate Discovery -->
+        <mxCell id="div_disc" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="40" y="535" as="sourcePoint" /><mxPoint x="2100" y="535" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="lbl_disc" value="Advisory Nearest-Eligible-Rider Discovery (Does NOT Reserve Capacity)" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1"><mxGeometry x="60" y="542" width="600" height="24" as="geometry" /></mxCell>
+
+        <mxCell id="m6" value="6. nearest(restLat, restLng, skipped) [Phase 15 caller]" style="endArrow=block;endFill=1;dashed=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1985" y="600" as="sourcePoint" /><mxPoint x="1435" y="600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m7" value="7. Lua: GEOSEARCH BYRADIUS 5000m ASC + ZSCORE (age &lt; 60000ms)" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1435" y="660" as="sourcePoint" /><mxPoint x="1170" y="660" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m8" value="8. Batched SELECT r.id (max 250): enabled &amp;&amp; user enabled &amp;&amp; active_orders &lt; capacity" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1435" y="730" as="sourcePoint" /><mxPoint x="1705" y="730" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m9" value="9. Optional&lt;Candidate&gt; nearest remaining eligible (or empty)" style="endArrow=open;dashed=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1435" y="795" as="sourcePoint" /><mxPoint x="1985" y="795" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- Section Divider: Offline, Cleanup & Reconnection -->
+        <mxCell id="div_cln" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="40" y="860" as="sourcePoint" /><mxPoint x="2100" y="860" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="lbl_cln" value="Offline Detection (60s), Bounded Scheduled Cleanup (15s / batch 500) &amp; Reconnection" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" vertex="1" parent="1"><mxGeometry x="60" y="867" width="760" height="24" as="geometry" /></mxCell>
+
+        <mxCell id="m10" value="10. At age &gt;= 60000ms: current() &amp; nearby() immediately exclude rider (no cleanup wait)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1170" y="930" as="sourcePoint" /><mxPoint x="905" y="930" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m11" value="11. LocationCleanup (15s): Lua ZRANGEBYSCORE(-inf, now-60000, LIMIT 500) -&gt; ZREM both keys" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="905" y="1005" as="sourcePoint" /><mxPoint x="1170" y="1005" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m12" value="12. Returning rider POST /location recreates riders:geo + riders:last_seen immediately" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="130" y="1085" as="sourcePoint" /><mxPoint x="1170" y="1085" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="note" value="Notes: Cleanup never touches PostgreSQL riders, active assignments, or order statuses. Zero PostgreSQL writes occur on location pings. Redis Lua scripts do not provide PostgreSQL-style rollback." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1145" width="2060" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="footer" value="Future Phase 15 will revalidate rider enabled status, freshness, and capacity under PostgreSQL lock + V5 assignment_load trigger before creating any delivery assignment." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1250" width="2060" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,174 @@
+{
+  "info": {
+    "name": "Tomato Live — Phase 16 Live Tracking (SSE) & Dynamic ETA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Open requests in 'SSE — separate tabs' in a dedicated Postman tab or via checks/Track-Order.ps1 while executing 'Run manually in order'. Never run blocking SSE requests inside Collection Runner. No real credentials committed."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "webhookSecret", "value": "whsec_aiopen_r2_test" }
+  ],
+  "item": [
+    {
+      "name": "Run manually in order",
+      "item": [
+        {
+          "name": "01 — Generate Eval Actors",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const d=pm.response.json(); pm.collectionVariables.set('cust_token',d.customers[0].token); pm.collectionVariables.set('cust2_token',d.customers[1].token); pm.collectionVariables.set('rest_id',d.restaurants[0].id); pm.collectionVariables.set('rest_token',d.restaurants[0].token); pm.collectionVariables.set('r1_id',d.riders[0].id); pm.collectionVariables.set('r1_token',d.riders[0].token); pm.collectionVariables.set('r2_id',d.riders[1].id); pm.collectionVariables.set('r2_token',d.riders[1].token); pm.collectionVariables.set('p16_idem','p16-'+Date.now()); pm.collectionVariables.set('p16_evt','evt_p16_'+Date.now());"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"riders\":2,\"restaurants\":1,\"customers\":2,\"near\":{\"lat\":22.5726,\"lng\":88.3639},\"rider_capacity\":2}" },
+            "url": { "raw": "{{baseUrl}}/api/eval/actors", "host": ["{{baseUrl}}"], "path": ["api", "eval", "actors"] }
+          }
+        },
+        {
+          "name": "02 — Create Order",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('p16_order_id', pm.response.json().id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cust_token}}" }, { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{p16_idem}}" }],
+            "body": { "mode": "raw", "raw": "{\"restaurant_id\":\"{{rest_id}}\",\"items\":[{\"name\":\"Biryani\",\"quantity\":2,\"unit_price\":25000}],\"delivery_location\":{\"lat\":22.5800,\"lng\":88.3700}}" },
+            "url": { "raw": "{{baseUrl}}/api/orders", "host": ["{{baseUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "03 — Confirm Payment (HMAC)",
+          "event": [{ "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["const s=pm.collectionVariables.get('webhookSecret'); const ts=Math.floor(Date.now()/1000).toString(); const body=pm.variables.replaceIn(pm.request.body.raw); pm.request.body.update(body); const sig=CryptoJS.HmacSHA256(ts+'.'+body,s).toString(CryptoJS.enc.Hex); pm.request.headers.upsert({key:'X-Signature',value:'t='+ts+',v1='+sig});"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"id\":\"{{p16_evt}}\",\"type\":\"payment.succeeded\",\"data\":{\"order_id\":\"{{p16_order_id}}\",\"amount\":50000}}" },
+            "url": { "raw": "{{baseUrl}}/api/payments/webhook", "host": ["{{baseUrl}}"], "path": ["api", "payments", "webhook"] }
+          }
+        },
+        {
+          "name": "04 — Restaurant Accepts Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{rest_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"ACCEPTED\"}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "status"] }
+          }
+        },
+        {
+          "name": "05 — Refresh Rider 1 Location",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{r1_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"lat\":22.5726,\"lng\":88.3639}" },
+            "url": { "raw": "{{baseUrl}}/api/riders/{{r1_id}}/location", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{r1_id}}", "location"] }
+          }
+        },
+        {
+          "name": "06 — Restaurant Marks Order READY",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{rest_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"READY\"}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "status"] }
+          }
+        },
+        {
+          "name": "07 — Retrieve Matching Offer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const orderId=pm.collectionVariables.get('p16_order_id'); const m=(pm.response.json().offers||[]).find(o=>o.order_id===orderId); if(m){ pm.collectionVariables.set('assigned_id',pm.collectionVariables.get('r1_id')); pm.collectionVariables.set('assigned_token',pm.collectionVariables.get('r1_token')); pm.collectionVariables.set('offer_id',m.offer_id); }"] } }],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{r1_token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/riders/{{r1_id}}/offers", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{r1_id}}", "offers"] }
+          }
+        },
+        {
+          "name": "08 — Accept Delivery Offer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{assigned_token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_id}}/offers/{{offer_id}}/accept", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_id}}", "offers", "{{offer_id}}", "accept"] }
+          }
+        },
+        {
+          "name": "09 — Rider Picks Up Food",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{assigned_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"PICKED_UP\"}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "status"] }
+          }
+        },
+        {
+          "name": "10 — Rider Moves Closer (Step 1)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{assigned_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"lat\":22.5760,\"lng\":88.3665}" },
+            "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_id}}/location", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_id}}", "location"] }
+          }
+        },
+        {
+          "name": "11 — Rider Moves Closer (Step 2)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{assigned_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"lat\":22.5790,\"lng\":88.3690}" },
+            "url": { "raw": "{{baseUrl}}/api/riders/{{assigned_id}}/location", "host": ["{{baseUrl}}"], "path": ["api", "riders", "{{assigned_id}}", "location"] }
+          }
+        },
+        {
+          "name": "12 — Rider Delivers Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{assigned_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "status"] }
+          }
+        },
+        {
+          "name": "13 — Cancel Order Example (Optional)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cust_token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"CANCELLED\"}" },
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SSE — separate tabs",
+      "item": [
+        {
+          "name": "Track Order as Owning Customer (200 SSE)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cust_token}}" }, { "key": "Accept", "value": "text/event-stream" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/track", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "track"] }
+          }
+        },
+        {
+          "name": "Track Order as Other Customer (403)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cust2_token}}" }, { "key": "Accept", "value": "text/event-stream" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/track", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "track"] }
+          }
+        },
+        {
+          "name": "Track Order Missing Token (401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/event-stream" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/track", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "track"] }
+          }
+        },
+        {
+          "name": "Reconnect to Terminal Order (200 Snapshot & Close)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{cust_token}}" }, { "key": "Accept", "value": "text/event-stream" }],
+            "url": { "raw": "{{baseUrl}}/api/orders/{{p16_order_id}}/track", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{p16_order_id}}", "track"] }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+<mxfile host="app.diagrams.net" modified="2026-12-25T19:15:00.000Z" agent="Tomato Live Phase 13" version="24.7.17" type="device">
+  <diagram id="payment-webhook-seq" name="Payment Webhook Sequence">
+    <mxGraphModel dx="1920" dy="1340" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1340" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="Tomato Live — Signed Payment Webhook Sequence (POST /api/payments/webhook)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="80" y="24" width="1760" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Phase 13 (M6) · Raw-Body HMAC-SHA256 · Timestamp Tolerance (300s) · Durable Replay Ledger · Conditional Payment Update · Order Lock" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="80" y="68" width="1760" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Participant Headers (y=120, h=60) -->
+        <mxCell id="p_prov" value="Mock Payment Provider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ctrl" value="PaymentController" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="440" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ver" value="WebhookVerifier" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="780" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_svc" value="PaymentService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_db" value="PostgreSQL 17" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="120" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="l_prov" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="180" as="sourcePoint" />
+            <mxPoint x="200" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ctrl" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="180" as="sourcePoint" />
+            <mxPoint x="550" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ver" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="890" y="180" as="sourcePoint" />
+            <mxPoint x="890" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_svc" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="180" as="sourcePoint" />
+            <mxPoint x="1250" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_db" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="180" as="sourcePoint" />
+            <mxPoint x="1660" y="1235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Alt Frame 1: Signature Verification -->
+        <mxCell id="alt_sig" value="" style="rounded=0;fillColor=none;strokeColor=#64748B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="340" width="1740" height="860" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_sig_tab" value="alt" style="shape=card;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;size=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="340" width="60" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_sig_g1" value="[Invalid Signature / Bad Header / Stale Timestamp (&gt;300s)]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="150" y="342" width="460" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider: Valid Signature -->
+        <mxCell id="div_valid" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="425" as="sourcePoint" />
+            <mxPoint x="1820" y="425" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_sig_g2" value="[Valid Signature &amp; Fresh Timestamp]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1">
+          <mxGeometry x="150" y="431" width="380" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider: Duplicate Event -->
+        <mxCell id="div_dup" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="810" as="sourcePoint" />
+            <mxPoint x="1790" y="810" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_dup_g" value="[Existing (provider, event_id): Identical -&gt; 200 Ack | Conflicting order_id/hash -&gt; 409 DUPLICATE_PAYMENT_EVENT]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0369A1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="816" width="820" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider: Failure / Rollback -->
+        <mxCell id="div_rb" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="925" as="sourcePoint" />
+            <mxPoint x="1790" y="925" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_rb_g" value="[Order Missing (404) | Cancelled (409) | Amount Mismatch (409) | DB Error]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="150" y="931" width="600" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider: Success Commit -->
+        <mxCell id="div_ok" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="110" y="1040" as="sourcePoint" />
+            <mxPoint x="1790" y="1040" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_ok_g" value="[Valid Pending/Failed Payment: Atomic Commit (orders.status stays PLACED)]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1046" width="600" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Messages -->
+        <mxCell id="m1" value="1. POST /api/payments/webhook (raw byte[], X-Signature: t=...,v1=...)" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="218" as="sourcePoint" />
+            <mxPoint x="550" y="218" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. verify(rawBody, X-Signature) [before JSON parsing!]" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="266" as="sourcePoint" />
+            <mxPoint x="890" y="266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. Parse t &amp; v1; check |now - t| &lt;= 300s; HMAC-SHA256 + MessageDigest.isEqual" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="890" y="314" as="sourcePoint" />
+            <mxPoint x="890" y="314" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. 401 INVALID_SIGNATURE or STALE_WEBHOOK (JSON untouched)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="890" y="394" as="sourcePoint" />
+            <mxPoint x="200" y="394" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. PaymentEvent.parse(rawBody) [strict Jackson 3, SHA-256 payload_hash]" style="endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="550" y="486" as="sourcePoint" />
+            <mxPoint x="1250" y="486" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. BEGIN TX (READ COMMITTED); pre-check payment_events" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="542" as="sourcePoint" />
+            <mxPoint x="1660" y="542" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. SELECT status, total FROM orders WHERE id=? FOR UPDATE" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="598" as="sourcePoint" />
+            <mxPoint x="1660" y="598" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="8. INSERT payment_events ('mock-pay', ...) ON CONFLICT DO NOTHING" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="654" as="sourcePoint" />
+            <mxPoint x="1660" y="654" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="9. SELECT amount, status FROM payments WHERE order_id=? FOR UPDATE" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="710" as="sourcePoint" />
+            <mxPoint x="1660" y="710" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="10. UPDATE payments SET status='SUCCEEDED', paid_at=clock_timestamp() WHERE status IN ('PENDING','FAILED')" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="766" as="sourcePoint" />
+            <mxPoint x="1660" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="11. Return 200 OK (identical replay) or 409 DUPLICATE_PAYMENT_EVENT" style="endArrow=open;dashed=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1250" y="878" as="sourcePoint" />
+            <mxPoint x="200" y="878" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="12. ROLLBACK (event insert reverted; payments row unchanged)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="990" as="sourcePoint" />
+            <mxPoint x="200" y="990" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="13. COMMIT -&gt; 200 OK {order_id, payment_status: SUCCEEDED}" style="endArrow=open;dashed=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#15803D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="1106" as="sourcePoint" />
+            <mxPoint x="200" y="1106" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="Note: Distinct event_id on already-SUCCEEDED order commits audit row without altering paid_at (Phase 08)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1138" width="1600" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="footer" value="Mock evaluation secret whsec_aiopen_r2_test is public and strictly non-production. Restaurant explicitly runs PLACED -&gt; ACCEPTED -&gt; READY (atomic dispatch enqueue)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1260" width="1740" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

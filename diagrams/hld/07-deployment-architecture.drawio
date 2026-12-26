@@ -1,0 +1,138 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Deployment Architecture" id="HLD-07-Deployment">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2280" pageHeight="1280" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — Proposed Deployment Architecture (Future State)" vertex="1">
+          <mxGeometry height="46" width="1700" x="60" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="Provider-neutral cloud boundary (hosting provisional: Railway vs. Docker VPS) — NOT yet provisioned or deployed" vertex="1">
+          <mxGeometry height="26" width="1700" x="60" y="62" as="geometry" />
+        </mxCell>
+
+        <!-- Band 1: Development & CI/CD Delivery Pipeline (Future) -->
+        <mxCell id="band-ci" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=2;dashed=1;dashPattern=8 4;verticalAlign=top;align=left;spacingLeft=18;spacingTop=8;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0F172A;" value="DEVELOPMENT &amp; CI/CD PIPELINE (Proposed Future Delivery Flow)" vertex="1">
+          <mxGeometry height="175" width="2160" x="60" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-dev" parent="band-ci" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="Developer&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;IntelliJ • Docker • DBeaver&lt;br/&gt;Redis Insight • Postman&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="310" x="50" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-gh" parent="band-ci" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="GitHub Repository&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;Source, Docs &amp;amp; Migrations&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="300" x="470" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-gha" parent="band-ci" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="GitHub Actions&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;Build, Unit &amp;amp; Testcontainers&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="330" x="880" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-img" parent="band-ci" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=15;fontStyle=1;" value="Docker Image&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;Spring Boot 4.2.1 / Java 21&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="330" x="1320" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ci-dep" parent="band-ci" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;dashed=1;dashPattern=6 3;fontFamily=Arial;fontSize=15;fontStyle=1;" value="Future Deploy&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;Env vars &amp;amp; secrets injected&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="310" x="1760" y="54" as="geometry" />
+        </mxCell>
+
+        <!-- Left: Public Consumers -->
+        <mxCell id="pub-box" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#2563EB;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=14;spacingTop=8;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#1E3A8A;" value="PUBLIC CONSUMERS" vertex="1">
+          <mxGeometry height="585" width="340" x="60" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="pc1" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Customer Clients" vertex="1"><mxGeometry height="62" width="280" x="30" y="56" as="geometry" /></mxCell>
+        <mxCell id="pc2" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Restaurant Clients" vertex="1"><mxGeometry height="62" width="280" x="30" y="136" as="geometry" /></mxCell>
+        <mxCell id="pc3" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Rider Clients" vertex="1"><mxGeometry height="62" width="280" x="30" y="216" as="geometry" /></mxCell>
+        <mxCell id="pc4" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Admin Clients" vertex="1"><mxGeometry height="62" width="280" x="30" y="296" as="geometry" /></mxCell>
+        <mxCell id="pc5" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Evaluation Clients" vertex="1"><mxGeometry height="62" width="280" x="30" y="376" as="geometry" /></mxCell>
+        <mxCell id="pc6" parent="pub-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Mock Payment Provider&lt;br/&gt;&lt;font style=&quot;font-size:11px;font-weight:normal&quot;&gt;(Signed Webhook)&lt;/font&gt;" vertex="1"><mxGeometry height="68" width="280" x="30" y="458" as="geometry" /></mxCell>
+
+        <!-- Center: Cloud Environment (Provider-Neutral) -->
+        <mxCell id="cloud-box" parent="1" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#4F46E5;strokeWidth=2.5;dashed=1;dashPattern=10 5;verticalAlign=top;align=left;spacingLeft=18;spacingTop=10;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#312E81;" value="PROPOSED CLOUD ENVIRONMENT (Provider-Neutral Boundary — Railway or Docker VPS)" vertex="1">
+          <mxGeometry height="585" width="1310" x="490" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="tls-edge" parent="cloud-box" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Public HTTPS Endpoint &amp;amp; TLS Termination&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;SSE buffering OFF (X-Accel-Buffering: no)&lt;br/&gt;Health checks: /actuator/health&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="320" x="40" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="app-rt" parent="cloud-box" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2.5;fontFamily=Arial;fontSize=15;fontStyle=1;" value="Application Runtime&lt;br/&gt;Spring Boot Container (:8080)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal;color:#14532D&quot;&gt;• REST + SSE Gateway (1–2 vCPU, 1–2 GB)&lt;br/&gt;• Flyway migrations on startup&lt;br/&gt;• Always-on dispatch workers (4 slots)&lt;br/&gt;• Structured logs + redacted secrets&lt;br/&gt;• Public /docs &amp;amp; env-gated /api/eval/actors&lt;/font&gt;" vertex="1">
+          <mxGeometry height="185" width="440" x="40" y="255" as="geometry" />
+        </mxCell>
+
+        <!-- Private Service Network Boundary -->
+        <mxCell id="priv-net" parent="cloud-box" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0369A1;strokeWidth=2;dashed=1;dashPattern=6 3;verticalAlign=top;align=left;spacingLeft=16;spacingTop=8;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0C4A6E;" value="PRIVATE SERVICE NETWORKING (Not Exposed to Public Internet)" vertex="1">
+          <mxGeometry height="475" width="690" x="570" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="dep-pg" parent="priv-net" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2.5;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#0C4A6E;" value="PostgreSQL 17 (:5432)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;• Authoritative data + dispatch_jobs&lt;br/&gt;• Persistent disk volume (1–5 GB eval)&lt;br/&gt;• Automated backups recommended&lt;br/&gt;• 512 MB–1 GB RAM initial target&lt;/font&gt;" vertex="1">
+          <mxGeometry height="175" width="590" x="50" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dep-redis" parent="priv-net" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2.5;fontFamily=Arial;fontSize=15;fontStyle=1;fontColor=#7F1D1D;" value="Redis 7.4 (:6379)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;• riders:geo &amp;amp; riders:last_seen&lt;br/&gt;• 128–256 MB RAM initial target&lt;br/&gt;• Ephemeral (rebuilt via 5s pings)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="165" width="590" x="50" y="275" as="geometry" />
+        </mxCell>
+
+        <!-- Right: External AI Provider -->
+        <mxCell id="ext-ai" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;" value="External AI Provider&lt;br/&gt;&lt;font style=&quot;font-size:13px;font-weight:normal;color:#6B21A8&quot;&gt;Gemini API (Provisional)&lt;br/&gt;HTTPS + API key in env var&lt;br/&gt;Strict timeout + fallback&lt;/font&gt;" vertex="1">
+          <mxGeometry height="160" width="330" x="1890" y="550" as="geometry" />
+        </mxCell>
+
+        <!-- Exposure Matrix & Note Bar -->
+        <mxCell id="exp-matrix" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;align=left;spacingLeft=20;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Exposure Matrix:&lt;/b&gt;&amp;nbsp; Spring Boot (:8080 internal) → &lt;b&gt;Public via HTTPS&lt;/b&gt; &amp;nbsp;|&amp;nbsp; PostgreSQL (:5432) → &lt;b&gt;Private&lt;/b&gt; &amp;nbsp;|&amp;nbsp; Redis (:6379) → &lt;b&gt;Private&lt;/b&gt; &amp;nbsp;|&amp;nbsp; Swagger UI (/docs) → &lt;b&gt;Public&lt;/b&gt; &amp;nbsp;|&amp;nbsp; /api/eval/actors → &lt;b&gt;Env-controlled&lt;/b&gt; &amp;nbsp;|&amp;nbsp; /actuator/health → &lt;b&gt;Limited public&lt;/b&gt;" vertex="1">
+          <mxGeometry height="62" width="2160" x="60" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="host-note" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;align=left;spacingLeft=20;fontFamily=Arial;fontSize=13;fontColor=#78350F;" value="&lt;b&gt;Platform Note (Verified Dec 2026):&lt;/b&gt;&amp;nbsp; Railway caps HTTP/SSE requests at 15 min (5 min idle) — heartbeats keep streams alive past idle timeout, &lt;b&gt;NOT&lt;/b&gt; past 15 min, so SSE auto-reconnect + snapshot recovery is mandatory. Docker VPS (~$24/mo flat) &amp;amp; Render (100 min max) allow longer streams." vertex="1">
+          <mxGeometry height="60" width="2160" x="60" y="1050" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Legend:&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#2563EB&quot;&gt;━━▶&lt;/font&gt; Public HTTPS &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#0369A1&quot;&gt;━━▶&lt;/font&gt; Private DB / Redis &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#9333EA&quot;&gt;━━▶&lt;/font&gt; Outbound HTTPS AI &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#475569&quot;&gt;━━▶&lt;/font&gt; CI/CD Pipeline &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#D97706&quot;&gt;╌╌▶&lt;/font&gt; Future Deploy (Not Active)" vertex="1">
+          <mxGeometry height="48" width="1360" x="460" y="1140" as="geometry" />
+        </mxCell>
+
+        <!-- CI/CD Connectors -->
+        <mxCell id="e-ci1" edge="1" parent="band-ci" source="ci-dev" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="ci-gh" value="git push"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ci2" edge="1" parent="band-ci" source="ci-gh" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="ci-gha"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ci3" edge="1" parent="band-ci" source="ci-gha" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="ci-img"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-ci4" edge="1" parent="band-ci" source="ci-img" style="strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;" target="ci-dep"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-dep-rt" edge="1" parent="1" source="ci-dep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" target="app-rt" value="Future container deploy">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <Array as="points">
+              <mxPoint x="1975" y="310" />
+              <mxPoint x="1010" y="310" />
+              <mxPoint x="1010" y="623" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Runtime Connectors -->
+        <mxCell id="e-pub-tls" edge="1" parent="1" source="pub-box" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2563EB;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="tls-edge" value="HTTPS / SSE">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="445" y="632" />
+              <mxPoint x="445" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-tls-app" edge="1" parent="cloud-box" source="tls-edge" style="strokeColor=#2563EB;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="app-rt" value="HTTP :8080"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-app-pg" edge="1" parent="cloud-box" source="app-rt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0369A1;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="dep-pg" value="JDBC :5432">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="310" />
+              <mxPoint x="530" y="212" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-app-red" edge="1" parent="cloud-box" source="app-rt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#0369A1;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#F8FAFC;" target="dep-redis" value="Redis :6379">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="385" />
+              <mxPoint x="530" y="422" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-app-ai" edge="1" parent="1" source="app-rt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9333EA;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="ext-ai" value="HTTPS">
+          <mxGeometry relative="1" x="0.7" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="895" />
+              <mxPoint x="1845" y="895" />
+              <mxPoint x="1845" y="630" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

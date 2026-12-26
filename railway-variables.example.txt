@@ -1,0 +1,38 @@
+# Railway Service Variables Template for Tomato Live (NO REAL SECRETS!)
+# Copy keys manually into Railway -> App Service -> Variables (never commit real values).
+# Railway automatically injects PORT at runtime.
+
+SPRING_PROFILES_ACTIVE=prod
+EVAL_ENABLED=true
+
+# Generate 32 random bytes Base64-encoded (must be >= 256 bits; never reuse webhook secret).
+JWT_SECRET=<secure-production-base64-32-byte-secret>
+
+# Competition mock evaluation webhook secret (do NOT reuse for real payment providers).
+PAYMENT_WEBHOOK_SECRET=<competition-required-webhook-secret>
+PAYMENT_WEBHOOK_TOLERANCE_SECONDS=300
+
+# Railway private PostgreSQL service references (verify exact service name on canvas!)
+PGHOST=${{Postgres.PGHOST}}
+PGPORT=${{Postgres.PGPORT}}
+PGDATABASE=${{Postgres.PGDATABASE}}
+PGUSER=${{Postgres.PGUSER}}
+PGPASSWORD=${{Postgres.PGPASSWORD}}
+
+# Railway private Redis service references (verify exact service name on canvas!)
+REDISHOST=${{Redis.REDISHOST}}
+REDISPORT=${{Redis.REDISPORT}}
+REDISUSER=${{Redis.REDISUSER}}
+REDISPASSWORD=${{Redis.REDISPASSWORD}}
+REDIS_SSL=false
+
+# Grounded AI customer support (optional: omit key or set GEMINI_ENABLED=false for local fallback).
+GEMINI_ENABLED=true
+GEMINI_API_KEY=<private-gemini-api-key>
+# Override after checking GET https://generativelanguage.googleapis.com/v1beta/models
+GEMINI_MODEL=<available-function-calling-model>
+
+# Bonus per-customer Redis rate limiting on POST /api/support/ask only (reversible).
+SUPPORT_RATE_LIMIT_ENABLED=true
+SUPPORT_RATE_LIMIT_MAX_REQUESTS=10
+SUPPORT_RATE_LIMIT_WINDOW=30s

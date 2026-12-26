@@ -1,0 +1,236 @@
+<mxfile host="app.diagrams.net" modified="2026-12-25T03:45:00.000Z" agent="Tomato Live Phase 12" version="24.7.17" type="device">
+  <diagram id="order-creation-seq" name="Order Creation Sequence">
+    <mxGraphModel dx="1920" dy="1320" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1320" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Banner -->
+        <mxCell id="title" value="Tomato Live — Idempotent Order Creation Sequence (POST /api/orders)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="80" y="24" width="1760" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Phase 12 (M2) · Customer-scoped Idempotency · Canonical SHA-256 · Deferred FK Claim-Before-Order · Atomic READ COMMITTED Transaction" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="80" y="68" width="1760" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Participant Headers (y=120, h=60) -->
+        <mxCell id="p_cust" value="Customer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="100" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_ctrl" value="OrderController" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="450" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_svc" value="OrderService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="800" y="120" width="220" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_idem" value="IdempotencyService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="120" width="240" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p_db" value="PostgreSQL 17" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1540" y="120" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines (y=180..1210) -->
+        <mxCell id="l_cust" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="180" as="sourcePoint" />
+            <mxPoint x="210" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_ctrl" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="180" as="sourcePoint" />
+            <mxPoint x="560" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_svc" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="180" as="sourcePoint" />
+            <mxPoint x="910" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_idem" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="180" as="sourcePoint" />
+            <mxPoint x="1270" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_db" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="180" as="sourcePoint" />
+            <mxPoint x="1660" y="1210" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Combined Fragment: alt [Claim Outcome] -->
+        <mxCell id="alt_frame" value="" style="rounded=0;fillColor=none;strokeColor=#64748B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="455" width="1740" height="720" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_tab" value="alt" style="shape=card;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;size=14;" vertex="1" parent="1">
+          <mxGeometry x="80" y="455" width="60" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_guard_1" value="[Claimed (inserted = 1): New Order Creation]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#15803D;" vertex="1" parent="1">
+          <mxGeometry x="150" y="457" width="420" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider 2: Replay -->
+        <mxCell id="div_replay" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="830" as="sourcePoint" />
+            <mxPoint x="1820" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_guard_2" value="[Conflict (inserted = 0) &amp;&amp; request_hash matches: Equivalent Replay]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0369A1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="836" width="560" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider 3: Hash Mismatch -->
+        <mxCell id="div_mismatch" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="965" as="sourcePoint" />
+            <mxPoint x="1820" y="965" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_guard_3" value="[Conflict (inserted = 0) &amp;&amp; request_hash differs: Payload Conflict]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="150" y="971" width="560" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Divider 4: Failure Rollback -->
+        <mxCell id="div_rollback" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="80" y="1065" as="sourcePoint" />
+            <mxPoint x="1820" y="1065" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_guard_4" value="[Any DB/Validation Failure During New Order Creation: Atomic Rollback]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1071" width="580" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Step 1: HTTP POST + JWT -->
+        <mxCell id="m1" value="1. POST /api/orders (Bearer CUSTOMER JWT, Idempotency-Key)" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="220" as="sourcePoint" />
+            <mxPoint x="560" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 2: Validate JWT & DTO -> OrderService -->
+        <mxCell id="m2" value="2. Validate JWT, DTO &amp; strict ints; createOrder(identity, key, req)" style="endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="560" y="268" as="sourcePoint" />
+            <mxPoint x="910" y="268" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 3: BEGIN TX + Compute total & SHA-256 -->
+        <mxCell id="m3" value="3. BEGIN TX (READ COMMITTED); validate key; checked total (paise); UUID" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="316" as="sourcePoint" />
+            <mxPoint x="1660" y="316" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 4: Fingerprint + claimOrReplay -->
+        <mxCell id="m4" value="4. computeFingerprint(req) [SHA-256]; claimOrReplay(custId, key, hash, orderId)" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="366" as="sourcePoint" />
+            <mxPoint x="1270" y="366" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 5: Atomic INSERT ON CONFLICT DO NOTHING -->
+        <mxCell id="m5" value="5. INSERT idempotency_records ... ON CONFLICT DO NOTHING (deferred FK)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="416" as="sourcePoint" />
+            <mxPoint x="1660" y="416" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ALT 1: New Order Creation -->
+        <mxCell id="m6" value="6. Check restaurant exists &amp; enabled; INSERT orders (PLACED)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="518" as="sourcePoint" />
+            <mxPoint x="1660" y="518" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. Batch INSERT order_items + INSERT payments (PENDING, amount=total)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="570" as="sourcePoint" />
+            <mxPoint x="1660" y="570" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="8. INSERT order_status_history (NULL -&gt; PLACED, changed_by=user_id)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="622" as="sourcePoint" />
+            <mxPoint x="1660" y="622" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="9. storeResponse(201, {id, PLACED, total, PENDING, rider_id:null})" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="674" as="sourcePoint" />
+            <mxPoint x="1270" y="674" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="10. UPDATE idempotency_records SET response_body, response_status=201" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="720" as="sourcePoint" />
+            <mxPoint x="1660" y="720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="11. COMMIT (deferred FK verified at commit)" style="endArrow=open;dashed=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="766" as="sourcePoint" />
+            <mxPoint x="910" y="766" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="201 Created + Location: /api/orders/{id} (bare OrderResponse JSON)" style="endArrow=open;dashed=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="804" as="sourcePoint" />
+            <mxPoint x="210" y="804" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ALT 2: Equivalent Replay -->
+        <mxCell id="m13" value="SELECT request_hash, response_body, response_status (committed winner)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="886" as="sourcePoint" />
+            <mxPoint x="1660" y="886" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="Replay original 201 JSON (PLACED, even if current order is CANCELLED)" style="endArrow=open;dashed=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="932" as="sourcePoint" />
+            <mxPoint x="210" y="932" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ALT 3: Conflicting Payload -->
+        <mxCell id="m15" value="409 Conflict (IDEMPOTENCY_CONFLICT — ApiError JSON)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1270" y="1028" as="sourcePoint" />
+            <mxPoint x="210" y="1028" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ALT 4: Rollback -->
+        <mxCell id="m16" value="ROLLBACK (reverts order, items, payment, history AND claimed key)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1660" y="1120" as="sourcePoint" />
+            <mxPoint x="910" y="1120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" value="404 / 409 / 5xx ApiError (no orphan records; key remains reusable)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="910" y="1156" as="sourcePoint" />
+            <mxPoint x="210" y="1156" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Legend Footer -->
+        <mxCell id="footer" value="Note: Equivalent JSON formatting/key order produce identical fingerprints; item array order is preserved. Payment webhook HMAC (raw bytes) belongs to Phase 13." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1235" width="1740" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

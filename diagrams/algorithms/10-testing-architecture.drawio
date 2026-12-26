@@ -1,0 +1,92 @@
+<mxfile host="app.diagrams.net" modified="2026-12-26T02:35:00.000Z" agent="Tomato Live Phase 18" version="24.7.17" type="device">
+  <diagram id="testing-architecture" name="Testing &amp; Simulator Architecture">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Tomato Live — Integration Testing, Concurrency &amp; Moving-Rider Simulator Architecture (Phase 18 / G1–G2)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=26;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1840" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="External Python asyncio/aiohttp Client · Real Spring Boot Local API · Disposable PostgreSQL 17 &amp; Redis 7.4 · Sweep-Line SQL Audit · JSON/CSV Reports" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="68" width="1840" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 1: External Simulator -->
+        <mxCell id="z_sim" value="External Python Simulator (localhost only — no direct DB/Redis writes)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#1E40AF;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="130" width="380" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n_cust" value="Customer Simulator&#xa;• Idempotent POST /api/orders&#xa;• Order status verification" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="190" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pay" value="Payment Simulator&#xa;• HMAC-SHA256 X-Signature&#xa;• 8x duplicate replay bursts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="320" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rest" value="Restaurant Simulator&#xa;• ACCEPTED -&gt; READY&#xa;• Triggers async dispatch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="450" width="310" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rider" value="Rider Simulator (100 moving)&#xa;• 5s GPS updates (~20 req/s)&#xa;• 2s poll, 8x accept burst, deliver" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="580" width="310" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="n_sse" value="SSE Tracking Verifier&#xa;• 3 sampled live streams&#xa;• snapshot/status/ETA/DELIVERED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="75" y="720" width="310" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 2: Spring Boot Application -->
+        <mxCell id="z_app" value="Spring Boot 4.2.1 Application (Java 21 bytecode)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#4F46E5;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#3730A3;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="550" y="130" width="440" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n_api" value="Spring Boot REST &amp; Security API&#xa;• JWT Auth &amp; Role Checks&#xa;• Orders / Payments / Locations / Offers&#xa;• GET /api/orders/{id}/track (SSE)&#xa;• EVAL_ENABLED=true (test only)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="590" y="230" width="360" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="n_disp" value="Async Dispatch Worker&#xa;• FOR UPDATE SKIP LOCKED&#xa;• Bounded pool (4) + Semaphore(4)&#xa;• 30s offer TTL &amp; claim-token fence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="590" y="480" width="360" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="n_trk" value="TrackingHub &amp; EtaCalculator&#xa;• Virtual-thread SSE delivery&#xa;• 1s batched refresh + 15s keep-alive" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="590" y="680" width="360" height="120" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 3: Disposable Data Stores -->
+        <mxCell id="z_data" value="Isolated Test Stores (compose.phase11-test.yaml)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#0369A1;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#075985;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="130" width="330" height="530" as="geometry" />
+        </mxCell>
+        <mxCell id="n_pg" value="PostgreSQL 17 (:55432, tmpfs)&#xa;• tomato_live_test&#xa;• V1-V6 Flyway constraints&#xa;• V5 assignment_load trigger&#xa;• Durable dispatch_jobs queue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="210" width="270" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="n_redis" value="Redis 7.4 (:56379)&#xa;• riders:geo (GEOSET)&#xa;• riders:last_seen (ZSET)&#xa;• Lua server TIME (&lt;60s fresh)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="450" width="270" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- Zone 4: Audit & Reports -->
+        <mxCell id="z_rep" value="Integrity Audit &amp; Reports" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F8FAFC;strokeColor=#EA580C;strokeWidth=2;dashed=1;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#9A3412;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1550" y="130" width="330" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="n_audit" value="Read-Only SQL Audit&#xa;(simulator/audit.sql)&#xa;• 16 critical invariants&#xa;• Half-open sweep-line&#xa;  historical peak load&#xa;• Order overlap detection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="210" width="270" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="n_rep" value="Performance Reports&#xa;(reports/*.json &amp; *.csv)&#xa;• P50 / P95 / P99 latencies&#xa;• Separate expected 409s&#xa;  vs unexpected failures&#xa;• Zero JWTs or secrets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="1580" y="540" width="270" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- Orthogonal Connectors -->
+        <mxCell id="e1" value="HTTP" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_cust" target="n_api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" value="HMAC" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DB2777;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_pay" target="n_api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" value="POST status" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_rest" target="n_api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" value="GPS / offers / accept" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_rider" target="n_api"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="SSE stream" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;dashed=1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_trk" target="n_sse"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="JDBC / TX" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_api" target="n_pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" value="claim / offer" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#7C3AED;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_disp" target="n_pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" value="GEOSEARCH" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_disp" target="n_redis"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" value="batch read" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_trk" target="n_pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" value="TIME/GEOPOS" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_trk" target="n_redis"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="SELECT only" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#EA580C;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_pg" target="n_audit"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="pass / counts" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor=#CA8A04;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_audit" target="n_rep"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" value="HTTP metrics" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;dashed=1;strokeColor=#CA8A04;strokeWidth=2;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="n_sse" target="n_rep"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="230" y="920" /><mxPoint x="1715" y="920" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="footer" value="Safety: Zero production data access · Refuses non-localhost targets · Run-isolated tmpfs DB · Companion Java G1 ITs: OrderJdbcIT, PaymentJdbcIT, DispatchIT, LocationIT, TrackingHttpIT, SupportHttpIT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="980" width="1840" height="46" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

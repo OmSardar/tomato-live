@@ -1,0 +1,43 @@
+# Test-only defaults. JWT signing key is generated dynamically per JVM by TestJwtSecrets.Initializer
+# (never hardcoded here and never packaged into the production JAR).
+tomato:
+  jwt:
+    issuer: tomato-live
+    audience: tomato-api
+    ttl: 3600s
+    clock-skew: 30s
+  evaluation:
+    enabled: false
+  payment:
+    # Public competition mock test secret (never use in production).
+    webhook-secret: whsec_aiopen_r2_test
+    timestamp-tolerance-seconds: 300
+  ai:
+    # Never consume external Gemini quota during automated tests.
+    enabled: false
+    api-key: ""
+  support:
+    rate-limit:
+      enabled: true
+      max-requests: 10
+      window: 30s
+  # Disable background schedulers in integration tests unless explicitly enabled (e.g. TrackingHttpIT).
+  scheduling:
+    enabled: false
+
+spring:
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    baseline-on-migrate: false
+    clean-disabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoint:
+    health:
+      show-details: always

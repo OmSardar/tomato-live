@@ -1,0 +1,93 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Dispatch Job State Machine" id="LLD-06-DispatchJob-SM">
+    <mxGraphModel dx="1680" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1920" pageHeight="1080" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" parent="1" style="text;html=1;align=left;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — Dispatch Job State Machine (UML)" vertex="1">
+          <mxGeometry height="42" width="1400" x="50" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="sub" parent="1" style="text;html=1;align=left;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="PostgreSQL durable job lifecycle • Claim ownership token &amp; expiring lease • COMPLETED means job done (not necessarily assigned/delivered)" vertex="1">
+          <mxGeometry height="26" width="1700" x="50" y="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="j-init" parent="1" style="ellipse;fillColor=#0F172A;strokeColor=#0F172A;html=1;" value="" vertex="1">
+          <mxGeometry height="36" width="36" x="80" y="392" as="geometry" />
+        </mxCell>
+        <mxCell id="j-pend" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=3;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#0F172A;" value="PENDING&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;availableAt &amp;amp; attemptCount&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="280" x="260" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="j-proc" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=3;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#0C4A6E;" value="PROCESSING&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;claimToken + claimExpiresAt&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="300" x="810" y="360" as="geometry" />
+        </mxCell>
+
+        <!-- Terminal States -->
+        <mxCell id="j-comp" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=3;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#14532D;" value="COMPLETED" vertex="1">
+          <mxGeometry height="80" width="250" x="1450" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="j-fail" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=3;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#7F1D1D;" value="FAILED" vertex="1">
+          <mxGeometry height="80" width="250" x="1450" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="j-can" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=3;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#7F1D1D;" value="CANCELLED" vertex="1">
+          <mxGeometry height="80" width="250" x="1450" y="610" as="geometry" />
+        </mxCell>
+
+        <mxCell id="jf-1" parent="1" style="ellipse;shape=doubleEllipse;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;html=1;" value="" vertex="1"><mxGeometry height="36" width="36" x="1770" y="232" as="geometry" /></mxCell>
+        <mxCell id="jf-2" parent="1" style="ellipse;shape=doubleEllipse;fillColor=#FFFFFF;strokeColor=#DC2626;strokeWidth=2;html=1;" value="" vertex="1"><mxGeometry height="36" width="36" x="1770" y="392" as="geometry" /></mxCell>
+        <mxCell id="jf-3" parent="1" style="ellipse;shape=doubleEllipse;fillColor=#FFFFFF;strokeColor=#DC2626;strokeWidth=2;html=1;" value="" vertex="1"><mxGeometry height="36" width="36" x="1770" y="632" as="geometry" /></mxCell>
+
+        <!-- Transitions -->
+        <mxCell id="jt0" edge="1" parent="1" source="j-init" style="strokeColor=#0F172A;strokeWidth=2;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="j-pend" value="enqueue&#xa;(READY TX)">
+          <mxGeometry relative="1" y="-28" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="jt1" edge="1" parent="1" source="j-pend" style="strokeColor=#0369A1;strokeWidth=2.5;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=13;labelBackgroundColor=#FFFFFF;" target="j-proc" value="claimAvailableJobs&#xa;[FOR UPDATE SKIP LOCKED &amp;amp; availableAt ≤ now]&#xa;/ set claimToken, claimExpiresAt">
+          <mxGeometry relative="1" y="-42" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="jt-retry" edge="1" parent="1" source="j-proc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#78350F;labelBackgroundColor=#FFFFFF;" target="j-pend" value="Reason 1: Delayed Retry&#xa;[no rider / transient Redis err &amp;amp; valid claimToken] / availableAt = now + backoff">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="255" />
+              <mxPoint x="400" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jt-lease" edge="1" parent="1" source="j-proc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;" target="j-pend" value="Reason 2: Expired Worker Claim (Recovery)&#xa;[claimExpiresAt &amp;lt; clock_timestamp()] / clear old claimToken, rotate owner">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="545" />
+              <mxPoint x="400" y="545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jt-comp" edge="1" parent="1" source="j-proc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16A34A;strokeWidth=2.5;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#14532D;labelBackgroundColor=#FFFFFF;" target="j-comp" value="Offer created [valid claimToken]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1280" y="385" /><mxPoint x="1280" y="250" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jt-fail" edge="1" parent="1" source="j-proc" style="strokeColor=#DC2626;strokeWidth=2;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;" target="j-fail" value="Unrecoverable / max retries&#xa;[valid claimToken] / set lastError">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jt-pcan1" edge="1" parent="1" source="j-proc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;" target="j-can" value="Order cancelled / assigned [valid claimToken]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1220" y="438" /><mxPoint x="1220" y="650" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jt-pcan2" edge="1" parent="1" source="j-pend" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;html=1;fontFamily=Arial;fontSize=12;fontColor=#7F1D1D;labelBackgroundColor=#FFFFFF;" target="j-can" value="Order cancelled before claim">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="400" y="680" /><mxPoint x="1450" y="680" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="jfe1" edge="1" parent="1" source="j-comp" style="strokeColor=#0F172A;strokeWidth=2;endArrow=classic;endFill=1;" target="jf-1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="jfe2" edge="1" parent="1" source="j-fail" style="strokeColor=#DC2626;strokeWidth=2;endArrow=classic;endFill=1;" target="jf-2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="jfe3" edge="1" parent="1" source="j-can" style="strokeColor=#DC2626;strokeWidth=2;endArrow=classic;endFill=1;" target="jf-3"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Note -->
+        <mxCell id="j-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.5;align=left;spacingLeft=20;fontFamily=Arial;fontSize=14;fontColor=#0F172A;" value="&lt;b&gt;Stale Claim-Token Rejection &amp;amp; Redispatch:&lt;/b&gt;&lt;br/&gt;• Every business-effect write and status completion checks &lt;code&gt;WHERE id = :jobId AND status = 'PROCESSING' AND claim_token = :token&lt;/code&gt;. A delayed worker whose lease expired &lt;b&gt;cannot commit&lt;/b&gt; conflicting offers or state updates.&lt;br/&gt;• &lt;b&gt;COMPLETED&lt;/b&gt; means the worker finished issuing an offer (or handling one dispatch turn); it does &lt;b&gt;not&lt;/b&gt; imply the order is assigned or delivered.&lt;br/&gt;• When a &lt;code&gt;PENDING&lt;/code&gt; offer expires, the expiration job durably inserts/reschedules a new dispatch job for the next eligible rider." vertex="1">
+          <mxGeometry height="160" width="1740" x="80" y="790" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

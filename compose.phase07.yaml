@@ -1,0 +1,59 @@
+# Tomato Live — Phase 07 Local Database & Redis Infrastructure
+# Usage (from repository root, PowerShell):
+#   $env:TOMATO_DB_PASSWORD = (Get-Credential -UserName tomato -Message 'Local DB password').GetNetworkCredential().Password
+#   docker compose -f compose.phase07.yaml up -d --wait db redis
+#   docker compose -f compose.phase07.yaml run --rm flyway migrate
+#   docker compose -f compose.phase07.yaml run --rm flyway validate
+#   docker compose -f compose.phase07.yaml run --rm flyway info
+#
+# Security notes:
+#   - Loopback-only bindings (127.0.0.1); never exposed on 0.0.0.0.
+#   - Password supplied strictly via TOMATO_DB_PASSWORD (never hardcoded or committed).
+#   - Migrations mounted read-only into Flyway.
+#   - Use restricted runtime DB credentials and Redis AUTH/private networking for deployment.
+
+name: tomato-phase07
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_DB: tomato_live
+      POSTGRES_PASSWORD: ${TOMATO_DB_PASSWORD:?Set TOMATO_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato -d tomato_live"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  flyway:
+    image: redgate/flyway:12.11.0-debian13
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://db:5432/tomato_live
+      FLYWAY_USER: tomato
+      FLYWAY_PASSWORD: ${TOMATO_DB_PASSWORD:?Set TOMATO_DB_PASSWORD}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+    volumes:
+      - ./src/main/resources/db/migration:/flyway/sql:ro
+    command: migrate
+
+volumes:
+  pgdata:

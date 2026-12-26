@@ -1,0 +1,3 @@
+# Pin exact aiohttp compatible with Python 3.12 / 3.13.
+# Reference specifies aiohttp==3.14.5; verify availability with pip when installing in .venv.
+aiohttp==3.14.5

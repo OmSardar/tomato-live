@@ -1,0 +1,199 @@
+<mxfile host="65bd71144e">
+    <diagram id="async-dispatch-seq" name="Async Dispatch Sequence">
+        <mxGraphModel dx="408" dy="408" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2039" pageHeight="1400" background="#FFFFFF" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Tomato Live — Asynchronous Dispatch, Offers &amp; Reassignment Sequence (Phase 15 / M4)" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=28;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="24" width="1920" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="Durable PostgreSQL Queue (FOR UPDATE SKIP LOCKED) · 15s Lease + Claim Token · 30s Offer TTL · Global Lock Order · V5 Capacity Trigger" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=14;fontColor=#475569;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="68" width="1920" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_rest" value="Restaurant" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="120" width="190" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_ord" value="OrderService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="120" width="190" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_pg" value="PostgreSQL 17" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="570" y="120" width="210" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_wrk" value="DispatchWorker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="860" y="120" width="210" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_redis" value="Redis 7.4 GEO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1150" y="120" width="190" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_off" value="OfferService" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1420" y="120" width="200" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="p_rider" value="Rider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" parent="1" vertex="1">
+                    <mxGeometry x="1710" y="120" width="190" height="58" as="geometry"/>
+                </mxCell>
+                <mxCell id="l_rest" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="135" y="178" as="sourcePoint"/>
+                        <mxPoint x="135" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_ord" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="395" y="178" as="sourcePoint"/>
+                        <mxPoint x="395" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_pg" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="675" y="178" as="sourcePoint"/>
+                        <mxPoint x="675" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_wrk" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="178" as="sourcePoint"/>
+                        <mxPoint x="965" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_redis" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1245" y="178" as="sourcePoint"/>
+                        <mxPoint x="1245" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_off" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1520" y="178" as="sourcePoint"/>
+                        <mxPoint x="1520" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l_rider" style="endArrow=none;dashed=1;strokeColor=#94A3B8;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1805" y="178" as="sourcePoint"/>
+                        <mxPoint x="1805" y="1280" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m1" value="1. POST /api/orders/{id}/status {READY}" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="135" y="218" as="sourcePoint"/>
+                        <mxPoint x="395" y="218" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m2" value="2. TX-1: UPDATE orders=READY + INSERT dispatch_jobs(PENDING)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="395" y="268" as="sourcePoint"/>
+                        <mxPoint x="675" y="268" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m3" value="3. 200 OK READY (returns immediately; zero Redis wait)" style="endArrow=open;dashed=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="395" y="318" as="sourcePoint"/>
+                        <mxPoint x="135" y="318" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m4" value="4. TX-2a: FOR UPDATE SKIP LOCKED (PROCESSING, 15s lease, claim_token)" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="382" as="sourcePoint"/>
+                        <mxPoint x="675" y="382" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m5" value="5. Outside DB lock: GEOSEARCH 5000m ASC + heartbeat &lt; 60s" style="endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="438" as="sourcePoint"/>
+                        <mxPoint x="1245" y="438" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m6" value="6. Batched PG eligibility (active + pending offers &lt; capacity; prefer unoffered)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="494" as="sourcePoint"/>
+                        <mxPoint x="675" y="494" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m7" value="7. TX-2b: Lock Order-&gt;Job-&gt;Offer-&gt;Rider; INSERT offer(30s); reschedule SAME job at expires_at (fenced)" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="554" as="sourcePoint"/>
+                        <mxPoint x="675" y="554" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_frame" value="" style="rounded=0;fillColor=none;strokeColor=#64748B;strokeWidth=2;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="610" width="1860" height="630" as="geometry"/>
+                </mxCell>
+                <mxCell id="alt_tab" value="alt" style="shape=card;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=2;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#0F172A;size=14;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="610" width="60" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="alt_g1" value="[Accepted Before 30s Deadline (clock_timestamp() &lt; expires_at)]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#15803D;" parent="1" vertex="1">
+                    <mxGeometry x="115" y="612" width="520" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="m8" value="8. GET /api/riders/{id}/offers (PENDING &amp; unexpired)" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1805" y="672" as="sourcePoint"/>
+                        <mxPoint x="1520" y="672" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m9" value="9. POST /offers/{offerId}/accept -&gt; check Redis current() outside lock" style="endArrow=block;endFill=1;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1805" y="728" as="sourcePoint"/>
+                        <mxPoint x="1520" y="728" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m10" value="10. TX: Lock Order-&gt;Job-&gt;Offer-&gt;Rider; clock_timestamp()&lt;expires_at; ACCEPT + INSERT assignment (V5 trigger active+1) + Job=COMPLETED" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1520" y="790" as="sourcePoint"/>
+                        <mxPoint x="675" y="790" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m11" value="11. 200 OK {order_id, rider_id, offer_id} (order stays READY until PICKED_UP)" style="endArrow=open;dashed=1;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#15803D;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1520" y="846" as="sourcePoint"/>
+                        <mxPoint x="1805" y="846" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="div_exp" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="40" y="895" as="sourcePoint"/>
+                        <mxPoint x="1900" y="895" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_g2" value="[30s Offer Expires -&gt; Automatic Reassignment]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#D97706;" parent="1" vertex="1">
+                    <mxGeometry x="115" y="902" width="420" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="m12" value="12. Worker reclaims job at available_at=expires_at -&gt; marks old offer EXPIRED" style="endArrow=block;endFill=1;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="968" as="sourcePoint"/>
+                        <mxPoint x="675" y="968" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m13" value="13. Discovers next unoffered eligible rider -&gt; INSERT offer(attempt+1) + reschedule job" style="endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="1026" as="sourcePoint"/>
+                        <mxPoint x="675" y="1026" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="div_late" style="endArrow=none;dashed=1;strokeColor=#64748B;strokeWidth=2;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="40" y="1080" as="sourcePoint"/>
+                        <mxPoint x="1900" y="1080" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="alt_g3" value="[Late Accept (Lock Wait Crossed Deadline) / Duplicate Accept / Stale Claim Token]" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=13;fontStyle=1;fontColor=#DC2626;" parent="1" vertex="1">
+                    <mxGeometry x="115" y="1087" width="620" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="m14" value="14. Post-lock clock_timestamp() &gt;= expires_at -&gt; ROLLBACK -&gt; 409 OFFER_EXPIRED" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1520" y="1154" as="sourcePoint"/>
+                        <mxPoint x="1805" y="1154" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="m15" value="15. Stale worker claim_token mismatch -&gt; 0 rows updated -&gt; ROLLBACK (zero orphan offer)" style="endArrow=open;dashed=1;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=13;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="965" y="1208" as="sourcePoint"/>
+                        <mxPoint x="675" y="1208" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="footer" value="At-least-once durable queue with claim-token-fenced transactional business effects. Global lock order: orders -&gt; dispatch_jobs -&gt; delivery_offers -&gt; riders -&gt; delivery_assignments." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1;fontFamily=Arial;fontSize=13;fontColor=#475569;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="1310" width="1860" height="44" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

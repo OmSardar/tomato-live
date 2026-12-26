@@ -1,0 +1,174 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Asynchronous Dispatch Architecture" id="HLD-05-Dispatch">
+    <mxGraphModel dx="1920" dy="1120" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2320" pageHeight="1420" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#0F172A;" value="Tomato Live — Asynchronous Dispatch Architecture" vertex="1">
+          <mxGeometry height="46" width="1600" x="60" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=15;fontColor=#475569;" value="Atomic READY + durable PG queue enqueue • SKIP LOCKED claiming • Non-blocking 30s offers • Concurrency-safe acceptance (clock_timestamp())" vertex="1">
+          <mxGeometry height="26" width="1800" x="60" y="62" as="geometry" />
+        </mxCell>
+
+        <!-- 4 Vertical Swimlanes -->
+        <mxCell id="lane-http" parent="1" style="swimlane;html=1;startSize=46;fillColor=#E0E7FF;strokeColor=#4F46E5;fontColor=#312E81;swimlaneFillColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="1. HTTP Request (READY)" vertex="1">
+          <mxGeometry height="1100" width="440" x="60" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-queue" parent="1" style="swimlane;html=1;startSize=46;fillColor=#E0F2FE;strokeColor=#0369A1;fontColor=#0C4A6E;swimlaneFillColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="2. PostgreSQL Queue (dispatch_jobs)" vertex="1">
+          <mxGeometry height="1100" width="480" x="500" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-worker" parent="1" style="swimlane;html=1;startSize=46;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#78350F;swimlaneFillColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="3. Dispatch Worker &amp; Recovery" vertex="1">
+          <mxGeometry height="1100" width="600" x="980" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="lane-rider" parent="1" style="swimlane;html=1;startSize=46;fillColor=#DCFCE7;strokeColor=#16A34A;fontColor=#14532D;swimlaneFillColor=#FFFFFF;fontFamily=Arial;fontSize=16;fontStyle=1;" value="4. Rider, Acceptance &amp; Expiration" vertex="1">
+          <mxGeometry height="1100" width="680" x="1580" y="105" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 1: HTTP Request -->
+        <mxCell id="h1" parent="lane-http" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="1. Restaurant requests READY transition" vertex="1">
+          <mxGeometry height="64" width="360" x="40" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="h2" parent="lane-http" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#4F46E5;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="2. Validate JWT, ownership,&lt;br/&gt;payment confirmed &amp; ACCEPTED state" vertex="1">
+          <mxGeometry height="72" width="360" x="40" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="h3" parent="lane-http" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2.5;fontFamily=Arial;fontSize=14;fontStyle=1;" value="3–6. Single ACID DB Transaction:&lt;br/&gt;• UPDATE order → READY&lt;br/&gt;• INSERT durable dispatch_job&lt;br/&gt;• COMMIT both atomically" vertex="1">
+          <mxGeometry height="116" width="360" x="40" y="274" as="geometry" />
+        </mxCell>
+        <mxCell id="h4" parent="lane-http" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="7. Return HTTP 200 immediately&lt;br/&gt;(No blocking on rider discovery)" vertex="1">
+          <mxGeometry height="68" width="360" x="40" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="h-invariants" parent="lane-http" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=2;align=left;spacingLeft=14;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Concurrency Invariants (DB-Enforced):&lt;/b&gt;&lt;br/&gt;• ≤ 1 active assignment per order&lt;br/&gt;• ≤ 1 pending offer per order (seq.)&lt;br/&gt;• active_assignments ≤ capacity&lt;br/&gt;• Expired offers cannot be accepted&lt;br/&gt;• Cancelled/completed not assigned&lt;br/&gt;• Capacity released exactly once&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Clock Rule:&lt;/b&gt; Use PostgreSQL&lt;br/&gt;&lt;code&gt;clock_timestamp()&lt;/code&gt; (not TX-start&lt;br/&gt;&lt;code&gt;NOW()&lt;/code&gt;) after acquiring row locks." vertex="1">
+          <mxGeometry height="260" width="360" x="40" y="790" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 2: PostgreSQL Queue -->
+        <mxCell id="q1" parent="lane-queue" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="dispatch_jobs (PENDING)&lt;br/&gt;&lt;font style=&quot;font-size:12px;font-weight:normal&quot;&gt;order_id, run_at, retry_count,&lt;br/&gt;status, claimed_by, claim_expires_at&lt;/font&gt;" vertex="1">
+          <mxGeometry height="118" width="380" x="50" y="273" as="geometry" />
+        </mxCell>
+        <mxCell id="q2" parent="lane-queue" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Claim TX: FOR UPDATE SKIP LOCKED&lt;br/&gt;Set PROCESSING + claim token + lease&lt;br/&gt;COMMIT before external lookup" vertex="1">
+          <mxGeometry height="88" width="380" x="50" y="438" as="geometry" />
+        </mxCell>
+        <mxCell id="q3" parent="lane-queue" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Rescheduled Job (Backoff)&lt;br/&gt;status=PENDING, run_at = now + delay&lt;br/&gt;(No busy waiting)" vertex="1">
+          <mxGeometry height="84" width="380" x="50" y="576" as="geometry" />
+        </mxCell>
+        <mxCell id="q4" parent="lane-queue" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;fontFamily=Arial;fontSize=14;" value="Recovery: Expired Lease Reclaim&lt;br/&gt;claim_expires_at &amp;lt; clock_timestamp()&lt;br/&gt;(Idempotent retry; reject stale owner)" vertex="1">
+          <mxGeometry height="94" width="380" x="50" y="790" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 3: Dispatch Worker -->
+        <mxCell id="w1" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="1–3. Worker Claims Job (4 slots)&lt;br/&gt;Verify order READY, unassigned, uncancelled" vertex="1">
+          <mxGeometry height="74" width="510" x="45" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="w2" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="4–5. Redis GEOSEARCH (lon, lat, 5 km)&lt;br/&gt;Filter stale/offline riders (last_seen ≥ 60s)" vertex="1">
+          <mxGeometry height="74" width="510" x="45" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="w3" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="6–9. Check Authoritative PG Capacity,&lt;br/&gt;exclude prior timed-out/rejected candidates,&lt;br/&gt;sort by distance → pick nearest eligible rider" vertex="1">
+          <mxGeometry height="88" width="510" x="45" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="w4" parent="lane-worker" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=14;fontStyle=1;" value="Eligible Rider&lt;br/&gt;Found?" vertex="1">
+          <mxGeometry height="110" width="220" x="190" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="w5" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Offer Generator:&lt;br/&gt;Insert UNIQUE PENDING offer (TTL = 30s)&lt;br/&gt;Complete job &amp; release worker slot immediately&lt;br/&gt;(Worker NEVER sleeps 30s!)" vertex="1">
+          <mxGeometry height="106" width="510" x="45" y="582" as="geometry" />
+        </mxCell>
+        <mxCell id="w6" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;fontFamily=Arial;fontSize=14;" value="Worker Crash Handling:&lt;br/&gt;Claim lease expires → Job Recovery reclaims.&lt;br/&gt;Handlers stay idempotent; stale claim owners&lt;br/&gt;cannot commit conflicting state." vertex="1">
+          <mxGeometry height="106" width="510" x="45" y="790" as="geometry" />
+        </mxCell>
+        <mxCell id="w7" parent="lane-worker" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0F766E;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Post-Commit Tracking Notification&lt;br/&gt;Emit rider_assigned ONLY after PG commit" vertex="1">
+          <mxGeometry height="74" width="510" x="45" y="965" as="geometry" />
+        </mxCell>
+
+        <!-- Lane 4: Rider, Acceptance & Expiration -->
+        <mxCell id="r-exp" parent="lane-rider" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Expiration Scheduler (Independent):&lt;br/&gt;Conditional UPDATE PENDING → EXPIRED&lt;br/&gt;where expires_at ≤ clock_timestamp();&lt;br/&gt;exclude rider &amp; reschedule durable job" vertex="1">
+          <mxGeometry height="110" width="580" x="50" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="r-view" parent="lane-rider" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Rider sees PENDING offer (30s validity)&lt;br/&gt;&amp; sends Accept Offer request" vertex="1">
+          <mxGeometry height="74" width="580" x="50" y="245" as="geometry" />
+        </mxCell>
+        <mxCell id="r-tx" parent="lane-rider" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=2.5;align=left;spacingLeft=18;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Transactional Offer Acceptance (Single PG TX — Rollback all on failure):&lt;/b&gt;&lt;br/&gt;1. Verify authenticated rider identity&lt;br/&gt;2. Lock rows in consistent order: &lt;b&gt;order → offer → rider&lt;/b&gt;&lt;br/&gt;3. Verify offer ownership &amp; PENDING status&lt;br/&gt;4. Verify &lt;code&gt;expires_at &amp;gt; clock_timestamp()&lt;/code&gt; (safe even after lock wait!)&lt;br/&gt;5. Verify order status = READY (not CANCELLED/DELIVERED)&lt;br/&gt;6. Verify zero active assignment exists for this order&lt;br/&gt;7. Revalidate rider eligibility (freshness/online)&lt;br/&gt;8. Atomic capacity reservation: &lt;code&gt;UPDATE rider ... WHERE active &amp;lt; max&lt;/code&gt;&lt;br/&gt;9. INSERT active assignment &amp; UPDATE offer → ACCEPTED&lt;br/&gt;10. COMMIT all changes together" vertex="1">
+          <mxGeometry height="285" width="580" x="50" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="r-fail" parent="lane-rider" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Any Check Fails (Expired / Full / Cancelled / Race):&lt;br/&gt;ROLLBACK transaction; reject cleanly (no dup assignment)" vertex="1">
+          <mxGeometry height="74" width="580" x="50" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="r-ok" parent="lane-rider" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontFamily=Arial;fontSize=14;" value="Success → Order assigned to rider&lt;br/&gt;Later DELIVERED / pre-pickup CANCELLED releases capacity ONCE" vertex="1">
+          <mxGeometry height="74" width="580" x="50" y="965" as="geometry" />
+        </mxCell>
+
+        <!-- Internal & Cross-lane Connectors -->
+        <mxCell id="c-h1" edge="1" parent="lane-http" source="h1" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="h2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-h2" edge="1" parent="lane-http" source="h2" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="h3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-h3" edge="1" parent="lane-http" source="h3" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="h4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="c-enq" edge="1" parent="1" source="h3" style="strokeColor=#0369A1;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="q1" value="Same TX">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-q12" edge="1" parent="lane-queue" source="q1" style="strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;" target="q2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-q2w" edge="1" parent="1" source="q2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="w1" value="Claimed">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="955" y="587" />
+              <mxPoint x="955" y="217" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c-w12" edge="1" parent="lane-worker" source="w1" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="w2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-w23" edge="1" parent="lane-worker" source="w2" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="w3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-w34" edge="1" parent="lane-worker" source="w3" style="strokeColor=#475569;strokeWidth=2;endArrow=classic;endFill=1;" target="w4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-w4n" edge="1" parent="1" source="w4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" target="q3" value="No (backoff)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1005" y="580" />
+              <mxPoint x="1005" y="723" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c-w4y" edge="1" parent="lane-worker" source="w4" style="strokeColor=#16A34A;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;" target="w5" value="Yes"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-w5r" edge="1" parent="1" source="w5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#D97706;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="r-view" value="Offer available">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1555" y="740" />
+              <mxPoint x="1555" y="387" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c-rec" edge="1" parent="1" source="w6" style="strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="q4" value="Lease expired"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-exp-q" edge="1" parent="1" source="r-exp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="q3" value="Reschedule next candidate">
+          <mxGeometry relative="1" x="-0.5" as="geometry">
+            <Array as="points">
+              <mxPoint x="1920" y="135" />
+              <mxPoint x="740" y="135" />
+              <mxPoint x="740" y="210" />
+              <mxPoint x="955" y="210" />
+              <mxPoint x="955" y="695" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c-r12" edge="1" parent="lane-rider" source="r-view" style="strokeColor=#2563EB;strokeWidth=2;endArrow=classic;endFill=1;" target="r-tx"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-rf" edge="1" parent="lane-rider" source="r-tx" style="strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="r-fail" value="Fail / Conflict"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c-rok" edge="1" parent="lane-rider" source="r-tx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#16A34A;strokeWidth=2;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="r-ok" value="Commit OK">
+          <mxGeometry relative="1" x="-0.3" as="geometry">
+            <Array as="points">
+              <mxPoint x="655" y="618" />
+              <mxPoint x="655" y="1002" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c-trk" edge="1" parent="1" source="r-ok" style="strokeColor=#0F766E;strokeWidth=2;dashed=1;dashPattern=8 4;endArrow=classic;endFill=1;fontFamily=Arial;fontSize=12;labelBackgroundColor=#FFFFFF;" target="w7" value="After commit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Example Scenario Summary Footer -->
+        <mxCell id="example-note" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;align=left;spacingLeft=20;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Illustrative Rider Selection Example (non-measured):&lt;/b&gt;&amp;nbsp; R1 (0.5 km, 2/2 full) → &lt;font color=&quot;#DC2626&quot;&gt;Excluded (capacity)&lt;/font&gt; &amp;nbsp;|&amp;nbsp; R2 (0.8 km, 1/2, 75s ping) → &lt;font color=&quot;#DC2626&quot;&gt;Excluded (stale ≥ 60s)&lt;/font&gt; &amp;nbsp;|&amp;nbsp; R3 (1.1 km, 1/2, 4s) → &lt;font color=&quot;#16A34A&quot;&gt;&lt;b&gt;1st Offer&lt;/b&gt;&lt;/font&gt; &amp;nbsp;|&amp;nbsp; R4 (1.3 km, 0/2, 2s) → &lt;font color=&quot;#D97706&quot;&gt;Next if R3 times out&lt;/font&gt; &amp;nbsp;|&amp;nbsp; R5 (2.5 km, 0/2, 6s)" vertex="1">
+          <mxGeometry height="58" width="2200" x="60" y="1235" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Arial;fontSize=13;fontColor=#0F172A;" value="&lt;b&gt;Legend:&lt;/b&gt;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#0369A1&quot;&gt;━━▶&lt;/font&gt; PG Transaction / Query &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#475569&quot;&gt;━━▶&lt;/font&gt; Worker Step &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#D97706&quot;&gt;╌╌▶&lt;/font&gt; Async Queue / Offer &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#DC2626&quot;&gt;╌╌▶&lt;/font&gt; Retry / Recovery / Reject &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#16A34A&quot;&gt;━━▶&lt;/font&gt; Success &amp;nbsp;&amp;nbsp;&lt;font color=&quot;#0F766E&quot;&gt;╌╌▶&lt;/font&gt; Post-Commit Tracking Event" vertex="1">
+          <mxGeometry height="48" width="1500" x="410" y="1315" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
