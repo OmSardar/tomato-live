@@ -73,7 +73,11 @@ public class OfferService {
                 SELECT o.id AS offer_id, o.order_id
                 FROM delivery_offers o
                 JOIN orders ord ON ord.id = o.order_id
+                JOIN riders r ON r.id = o.rider_id
+                JOIN users u ON u.id = r.user_id
                 WHERE o.rider_id = ?
+                  AND r.enabled = TRUE
+                  AND u.enabled = TRUE
                   AND o.status = 'PENDING'
                   AND o.expires_at > clock_timestamp()
                   AND ord.status = 'READY'

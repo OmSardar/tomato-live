@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tech.omslabs.tomatolive.auth.service.CurrentUserService.Identity;
 import tech.omslabs.tomatolive.order.CreateOrderRequest.OrderItemRequest;
 
 /**
@@ -24,6 +25,51 @@ public class OrderRepository {
 
     public OrderRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
+    }
+
+    public boolean isActorEnabled(Identity identity) {
+        if (identity == null || identity.role() == null || identity.actorId() == null) {
+            return false;
+        }
+        Boolean enabled = switch (identity.role()) {
+            case CUSTOMER -> jdbcTemplate.queryForObject(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM customers c JOIN users u ON u.id = c.user_id
+                        WHERE c.id = ? AND u.enabled = TRUE AND u.role = 'CUSTOMER'
+                    )
+                    """,
+                    Boolean.class,
+                    identity.actorId());
+            case RESTAURANT -> jdbcTemplate.queryForObject(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM restaurants r JOIN users u ON u.id = r.user_id
+                        WHERE r.id = ? AND r.enabled = TRUE AND u.enabled = TRUE AND u.role = 'RESTAURANT'
+                    )
+                    """,
+                    Boolean.class,
+                    identity.actorId());
+            case RIDER -> jdbcTemplate.queryForObject(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM riders r JOIN users u ON u.id = r.user_id
+                        WHERE r.id = ? AND r.enabled = TRUE AND u.enabled = TRUE AND u.role = 'RIDER'
+                    )
+                    """,
+                    Boolean.class,
+                    identity.actorId());
+            case ADMIN -> jdbcTemplate.queryForObject(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM users
+                        WHERE id = ? AND enabled = TRUE AND role = 'ADMIN'
+                    )
+                    """,
+                    Boolean.class,
+                    identity.userId());
+        };
+        return Boolean.TRUE.equals(enabled);
     }
 
     public Optional<Boolean> findRestaurantEnabled(UUID restaurantId) {

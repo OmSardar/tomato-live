@@ -13,6 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import tech.omslabs.tomatolive.rider.location.RiderLocationStore.Candidate;
+import tech.omslabs.tomatolive.rider.location.RiderLocationStore.SearchResult;
 
 /**
  * Advisory nearest-eligible-rider discovery combining Redis GEO online candidates with batched
@@ -70,35 +71,40 @@ public class RiderCandidateService {
     }
 
     public Optional<Candidate> nearestEligible(double restaurantLat, double restaurantLng, Set<UUID> skipped) {
-        List<Candidate> onlineCandidates = locationStore.nearby(restaurantLat, restaurantLng);
-        if (onlineCandidates.isEmpty()) {
-            return Optional.empty();
-        }
-
         Set<UUID> excluded = skipped != null ? skipped : Set.of();
-        List<Candidate> filtered = new ArrayList<>(onlineCandidates.size());
-        for (Candidate candidate : onlineCandidates) {
-            if (!excluded.contains(candidate.riderId())) {
-                filtered.add(candidate);
-            }
-        }
-        if (filtered.isEmpty()) {
-            return Optional.empty();
-        }
+        Set<UUID> checkedIds = new HashSet<>();
+        int limit = locationStore.getMaxSearchResults();
+        int radiusMeters = locationStore.getDefaultRadiusMeters();
 
-        // Preserve ascending distance ordering across batched PostgreSQL lookups with early return.
-        for (int start = 0; start < filtered.size(); start += availabilityBatchSize) {
-            int end = Math.min(start + availabilityBatchSize, filtered.size());
-            List<Candidate> batch = filtered.subList(start, end);
-            List<UUID> ids = batch.stream().map(Candidate::riderId).toList();
-            Set<UUID> eligibleIds = findEligibleRiderIds(ids);
-            for (Candidate candidate : batch) {
-                if (eligibleIds.contains(candidate.riderId())) {
-                    return Optional.of(candidate);
+        while (true) {
+            SearchResult search = locationStore.nearbyBounded(restaurantLat, restaurantLng, radiusMeters, limit);
+            List<Candidate> onlineCandidates = search.candidates();
+            List<Candidate> filtered = new ArrayList<>(onlineCandidates.size());
+            for (Candidate candidate : onlineCandidates) {
+                if (!excluded.contains(candidate.riderId()) && checkedIds.add(candidate.riderId())) {
+                    filtered.add(candidate);
                 }
             }
+
+            // Preserve ascending distance ordering across batched PostgreSQL lookups with early return.
+            for (int start = 0; start < filtered.size(); start += availabilityBatchSize) {
+                int end = Math.min(start + availabilityBatchSize, filtered.size());
+                List<Candidate> batch = filtered.subList(start, end);
+                List<UUID> ids = batch.stream().map(Candidate::riderId).toList();
+                Set<UUID> eligibleIds = findEligibleRiderIds(ids);
+                for (Candidate candidate : batch) {
+                    if (eligibleIds.contains(candidate.riderId())) {
+                        return Optional.of(candidate);
+                    }
+                }
+            }
+
+            if (search.truncated() && limit < RiderLocationStore.HARD_MAX_SEARCH_RESULTS) {
+                limit = Math.min(limit * 5, RiderLocationStore.HARD_MAX_SEARCH_RESULTS);
+                continue;
+            }
+            return Optional.empty();
         }
-        return Optional.empty();
     }
 
     public Set<UUID> loadPreviouslyOfferedRiderIds(UUID orderId) {

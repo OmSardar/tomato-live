@@ -75,11 +75,16 @@ public class JwtConfig {
         return new SecretKeySpec(keyBytes, "HmacSHA256");
     }
 
+    private static final Duration MAX_CLOCK_SKEW = Duration.ofMinutes(5);
+
     public static OAuth2TokenValidator<Jwt> buildValidator(
             String issuer,
             String audience,
             Duration clockSkew,
             Clock clock) {
+        if (clockSkew == null || clockSkew.isNegative() || clockSkew.compareTo(MAX_CLOCK_SKEW) > 0) {
+            throw new IllegalStateException("tomato.jwt.clock-skew must be between 0s and 5m.");
+        }
         JwtTimestampValidator timestampValidator = new JwtTimestampValidator(clockSkew);
         timestampValidator.setClock(clock);
         OAuth2TokenValidator<Jwt> issuerValidator = new JwtIssuerValidator(issuer);

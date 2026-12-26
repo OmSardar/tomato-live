@@ -7,6 +7,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -27,10 +29,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class RiderLocationStore {
 
+    private static final Logger log = LoggerFactory.getLogger(RiderLocationStore.class);
+    public static final int HARD_MAX_SEARCH_RESULTS = 10_000;
     public static final String RIDERS_GEO_KEY = "riders:geo";
     public static final String RIDERS_LAST_SEEN_KEY = "riders:last_seen";
 
     public record Candidate(UUID riderId, double meters) {
+    }
+
+    public record SearchResult(List<Candidate> candidates, boolean truncated) {
     }
 
     public record Position(double lat, double lng, Instant updatedAt) {
@@ -74,8 +81,13 @@ public class RiderLocationStore {
             local t = redis.call('TIME')
             local now = tonumber(t[1]) * 1000 + math.floor(tonumber(t[2]) / 1000)
             local threshold = tonumber(ARGV[4])
-            local matches = redis.call('GEOSEARCH', KEYS[1], 'FROMLONLAT', ARGV[1], ARGV[2], 'BYRADIUS', ARGV[3], 'm', 'ASC', 'WITHDIST')
-            local result = {}
+            local maxCount = tonumber(ARGV[5])
+            local matches = redis.call('GEOSEARCH', KEYS[1], 'FROMLONLAT', ARGV[1], ARGV[2], 'BYRADIUS', ARGV[3], 'm', 'ASC', 'COUNT', maxCount, 'WITHDIST')
+            local truncated = 0
+            if #matches == maxCount then
+                truncated = 1
+            end
+            local result = { tostring(truncated) }
             for i = 1, #matches do
                 local member = matches[i][1]
                 local dist = matches[i][2]
@@ -110,12 +122,23 @@ public class RiderLocationStore {
     private final long offlineThresholdMs;
     private final int defaultRadiusMeters;
     private final int cleanupBatchSize;
+    private final int maxSearchResults;
 
+    public RiderLocationStore(
+            StringRedisTemplate redisTemplate,
+            Duration offlineThreshold,
+            int defaultRadiusMeters,
+            int cleanupBatchSize) {
+        this(redisTemplate, offlineThreshold, defaultRadiusMeters, cleanupBatchSize, 2000);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public RiderLocationStore(
             StringRedisTemplate redisTemplate,
             @Value("${tomato.rider.offline-threshold:60s}") Duration offlineThreshold,
             @Value("${tomato.dispatch.radius-meters:5000}") int defaultRadiusMeters,
-            @Value("${tomato.rider.cleanup-batch-size:500}") int cleanupBatchSize) {
+            @Value("${tomato.rider.cleanup-batch-size:500}") int cleanupBatchSize,
+            @Value("${tomato.dispatch.max-search-results:2000}") int maxSearchResults) {
         if (offlineThreshold == null || offlineThreshold.isZero() || offlineThreshold.isNegative()) {
             throw new IllegalStateException("offline-threshold must be positive.");
         }
@@ -125,10 +148,14 @@ public class RiderLocationStore {
         if (cleanupBatchSize <= 0 || cleanupBatchSize > 1000) {
             throw new IllegalStateException("cleanup-batch-size must be between 1 and 1000.");
         }
+        if (maxSearchResults <= 0 || maxSearchResults > 10_000) {
+            throw new IllegalStateException("max-search-results must be between 1 and 10000.");
+        }
         this.redisTemplate = redisTemplate;
         this.offlineThresholdMs = offlineThreshold.toMillis();
         this.defaultRadiusMeters = defaultRadiusMeters;
         this.cleanupBatchSize = cleanupBatchSize;
+        this.maxSearchResults = maxSearchResults;
     }
 
     public Instant update(UUID riderId, LocationRequest point) {
@@ -179,9 +206,28 @@ public class RiderLocationStore {
     }
 
     public List<Candidate> nearby(double lat, double lng, int radiusMeters) {
+        int limit = maxSearchResults;
+        while (true) {
+            SearchResult res = nearbyBounded(lat, lng, radiusMeters, limit);
+            // If the first capped slice contained only offline/stale members, expand up to HARD_MAX_SEARCH_RESULTS.
+            if (res.truncated() && res.candidates().isEmpty() && limit < HARD_MAX_SEARCH_RESULTS) {
+                limit = Math.min(limit * 5, HARD_MAX_SEARCH_RESULTS);
+                continue;
+            }
+            if (res.truncated()) {
+                log.warn("Redis GEOSEARCH hit cap count={} online_matches={}", limit, res.candidates().size());
+            }
+            return res.candidates();
+        }
+    }
+
+    public SearchResult nearbyBounded(double lat, double lng, int radiusMeters, int maxCount) {
         validateCoordinates(lat, lng);
         if (radiusMeters <= 0) {
             throw new IllegalArgumentException("Search radius must be positive.");
+        }
+        if (maxCount <= 0 || maxCount > HARD_MAX_SEARCH_RESULTS) {
+            throw new IllegalArgumentException("Search count must be between 1 and " + HARD_MAX_SEARCH_RESULTS + ".");
         }
         List<?> raw = redisTemplate.execute(
                 NEARBY_ONLINE_SCRIPT,
@@ -189,12 +235,14 @@ public class RiderLocationStore {
                 Double.toString(lng),
                 Double.toString(lat),
                 Integer.toString(radiusMeters),
-                Long.toString(offlineThresholdMs));
+                Long.toString(offlineThresholdMs),
+                Integer.toString(maxCount));
         if (raw == null || raw.isEmpty()) {
-            return List.of();
+            return new SearchResult(List.of(), false);
         }
-        List<Candidate> candidates = new ArrayList<>(raw.size() / 2);
-        for (int i = 0; i + 1 < raw.size(); i += 2) {
+        boolean truncated = "1".equals(String.valueOf(raw.get(0)));
+        List<Candidate> candidates = new ArrayList<>((raw.size() - 1) / 2);
+        for (int i = 1; i + 1 < raw.size(); i += 2) {
             try {
                 UUID riderId = UUID.fromString(String.valueOf(raw.get(i)));
                 double meters = Double.parseDouble(String.valueOf(raw.get(i + 1)));
@@ -207,7 +255,11 @@ public class RiderLocationStore {
         }
         // Preserve ascending distance ordering with deterministic UUID tie-breaking.
         candidates.sort(Comparator.comparingDouble(Candidate::meters).thenComparing(Candidate::riderId));
-        return List.copyOf(candidates);
+        return new SearchResult(List.copyOf(candidates), truncated);
+    }
+
+    public int getMaxSearchResults() {
+        return maxSearchResults;
     }
 
     public long cleanup() {

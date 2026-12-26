@@ -136,16 +136,34 @@ public class GlobalExceptionHandler {
         if (status == null) {
             status = HttpStatus.INTERNAL_SERVER_ERROR;
         }
-        String code = status == HttpStatus.SERVICE_UNAVAILABLE ? "SERVICE_UNAVAILABLE" : "INTERNAL_SERVER_ERROR";
+        String code = switch (status) {
+            case SERVICE_UNAVAILABLE -> "SERVICE_UNAVAILABLE";
+            case TOO_MANY_REQUESTS -> "RATE_LIMITED";
+            case UNAUTHORIZED -> "INVALID_TOKEN";
+            case FORBIDDEN -> "ACCESS_DENIED";
+            default -> "INTERNAL_SERVER_ERROR";
+        };
         String msg = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
         return build(status, code, msg, request);
     }
 
     @ExceptionHandler({RedisConnectionFailureException.class, DataAccessResourceFailureException.class})
-    public ResponseEntity<ApiError> handleDependencyFailure(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ApiError> handleDependencyFailure(
+            Exception ex,
+            HttpServletRequest request,
+            HttpServletResponse response) {
         String requestId = resolveRequestId(request);
-        log.warn("Dependency unavailable request_id={} path={} type={}", requestId, request.getRequestURI(), ex.getClass().getSimpleName());
+        String safePath = sanitizeForLog(request.getRequestURI());
+        String contentType = response.getContentType();
+        if (response.isCommitted()
+                || (contentType != null && contentType.contains(MediaType.TEXT_EVENT_STREAM_VALUE))) {
+            log.warn("Dependency unavailable on committed/SSE response request_id={} path={} type={}",
+                    requestId, safePath, ex.getClass().getSimpleName());
+            return null;
+        }
+        log.warn("Dependency unavailable request_id={} path={} type={}", requestId, safePath, ex.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON)
                 .body(new ApiError(Instant.now(), 503, "SERVICE_UNAVAILABLE",
                         "A required dependency is temporarily unavailable.", request.getRequestURI(), requestId));
     }
@@ -153,7 +171,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AsyncRequestNotUsableException.class)
     public void handleAsyncDisconnect(AsyncRequestNotUsableException ex, HttpServletRequest request) {
         // Expected when an SSE client disconnects mid-stream; avoid writing JSON to text/event-stream.
-        log.debug("Async response unusable (client disconnected) path={}", request.getRequestURI());
+        log.debug("Async response unusable (client disconnected) path={}", sanitizeForLog(request.getRequestURI()));
     }
 
     @ExceptionHandler(Exception.class)
@@ -162,18 +180,31 @@ public class GlobalExceptionHandler {
             HttpServletRequest request,
             HttpServletResponse response) {
         String requestId = resolveRequestId(request);
+        String safePath = sanitizeForLog(request.getRequestURI());
         String contentType = response.getContentType();
         if (response.isCommitted()
                 || (contentType != null && contentType.contains(MediaType.TEXT_EVENT_STREAM_VALUE))) {
             log.debug("Skipping JSON error body on committed/SSE response request_id={} path={} type={}",
-                    requestId, request.getRequestURI(), ex.getClass().getSimpleName());
+                    requestId, safePath, ex.getClass().getSimpleName());
             return null;
         }
-        log.error("Unhandled exception request_id={} path={} type={}", requestId, request.getRequestURI(), ex.getClass().getSimpleName());
+        log.error("Unhandled exception request_id={} path={} type={}", requestId, safePath, ex.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(new ApiError(Instant.now(), 500, "INTERNAL_SERVER_ERROR",
                         "An unexpected error occurred.", request.getRequestURI(), requestId));
+    }
+
+    private static String sanitizeForLog(String value) {
+        if (value == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            sb.append((c < 0x20 || c == 0x7F) ? '_' : c);
+        }
+        return sb.toString();
     }
 
     public static ResponseEntity<ApiError> build(HttpStatus status, String code, String message, HttpServletRequest request) {

@@ -9,7 +9,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import tech.omslabs.tomatolive.auth.enums.Role;
+import tech.omslabs.tomatolive.auth.repository.UserRepository;
 import tech.omslabs.tomatolive.auth.service.CurrentUserService;
 import tech.omslabs.tomatolive.auth.service.CurrentUserService.Identity;
 import tech.omslabs.tomatolive.support.SupportService.AdminDelayDiagnosticsResponse;
@@ -41,14 +45,17 @@ public class SupportController {
     private final CurrentUserService currentUserService;
     private final SupportRateLimit supportRateLimit;
     private final SupportService supportService;
+    private final ObjectProvider<UserRepository> userRepositoryProvider;
 
     public SupportController(
             CurrentUserService currentUserService,
             SupportRateLimit supportRateLimit,
-            SupportService supportService) {
+            SupportService supportService,
+            ObjectProvider<UserRepository> userRepositoryProvider) {
         this.currentUserService = currentUserService;
         this.supportRateLimit = supportRateLimit;
         this.supportService = supportService;
+        this.userRepositoryProvider = userRepositoryProvider;
     }
 
     @PostMapping("/api/support/ask")
@@ -75,7 +82,19 @@ public class SupportController {
     @Operation(
             summary = "Get deterministic operational delay diagnostics for an order (ADMIN only)",
             description = "Direct PostgreSQL + Redis + DelayPolicy inspection without calling Gemini.")
-    public ResponseEntity<AdminDelayDiagnosticsResponse> delayDiagnostics(@PathVariable UUID id) {
+    public ResponseEntity<AdminDelayDiagnosticsResponse> delayDiagnostics(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        UserRepository repo = userRepositoryProvider.getIfAvailable();
+        if (repo != null) {
+            Identity identity = currentUserService.from(jwt);
+            boolean activeAdmin = repo.findByIdAndEnabledTrue(identity.userId())
+                    .map(user -> user.getRole() == Role.ADMIN)
+                    .orElse(false);
+            if (!activeAdmin) {
+                throw new AccessDeniedException("Admin account is disabled or role mismatch.");
+            }
+        }
         AdminDelayDiagnosticsResponse response = supportService.diagnoseForAdmin(id);
         return ResponseEntity.ok()
                 .header("Cache-Control", "private, no-store")

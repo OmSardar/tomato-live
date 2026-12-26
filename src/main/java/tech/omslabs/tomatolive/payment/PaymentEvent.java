@@ -5,7 +5,9 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.UUID;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadConstraints;
 import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -25,7 +27,14 @@ public record PaymentEvent(
     public static final int MAX_BODY_BYTES = 65_536;
     public static final int MAX_EVENT_ID_LENGTH = 255;
 
-    private static final JsonMapper STRICT_MAPPER = JsonMapper.builder()
+    private static final JsonMapper STRICT_MAPPER = JsonMapper.builder(
+            JsonFactory.builder()
+                    .streamReadConstraints(StreamReadConstraints.builder()
+                            .maxNestingDepth(16)
+                            .maxStringLength(1024)
+                            .maxNumberLength(32)
+                            .build())
+                    .build())
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
@@ -89,7 +98,14 @@ public record PaymentEvent(
         if (value == null || value.trim().isEmpty() || value.length() > maxLength) {
             throw PaymentErrors.invalidEvent(field + " must be a non-blank string within allowed length.");
         }
-        return value.trim();
+        String trimmed = value.trim();
+        for (int i = 0; i < trimmed.length(); i++) {
+            char c = trimmed.charAt(i);
+            if (c < 0x20 || c == 0x7F) {
+                throw PaymentErrors.invalidEvent(field + " must not contain control characters.");
+            }
+        }
+        return trimmed;
     }
 
     static String sha256Hex(byte[] rawBody) {

@@ -1,6 +1,10 @@
 server:
   port: ${PORT:8080}
   shutdown: graceful
+  max-http-request-header-size: 16KB
+  tomcat:
+    max-swallow-size: 64KB
+    max-http-form-post-size: 64KB
 
 spring:
   application:
@@ -86,6 +90,7 @@ tomato:
   # Dispatch & rider location settings (radius-meters is the single authoritative unit)
   dispatch:
     radius-meters: ${TOMATO_DISPATCH_RADIUS_METERS:5000}
+    max-search-results: ${TOMATO_DISPATCH_MAX_SEARCH_RESULTS:2000}
     offer-timeout: ${TOMATO_DISPATCH_OFFER_TIMEOUT:30s}
     worker-concurrency: ${TOMATO_DISPATCH_WORKER_CONCURRENCY:4}
     max-jobs-per-poll: ${TOMATO_DISPATCH_MAX_JOBS_PER_POLL:8}
@@ -110,8 +115,10 @@ tomato:
     max-lifetime: ${TOMATO_TRACKING_MAX_LIFETIME:15m}
     sql-batch-size: ${TOMATO_TRACKING_SQL_BATCH_SIZE:200}
     max-connections: ${TOMATO_TRACKING_MAX_CONNECTIONS:500}
+    max-connections-per-customer: ${TOMATO_TRACKING_MAX_CONNECTIONS_PER_CUSTOMER:25}
   ai:
     enabled: ${GEMINI_ENABLED:true}
+    allow-loopback: false
     base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
     api-key: ${GEMINI_API_KEY:}
     # Guide references gemini-3.5-flash (deprecated/auto-routed per ai.google.dev); override with GEMINI_MODEL as needed.

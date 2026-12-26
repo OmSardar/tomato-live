@@ -73,6 +73,7 @@ class SupportRateLimitIT {
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry registry) {
         registry.add("tomato.ai.enabled", () -> "true");
+        registry.add("tomato.ai.allow-loopback", () -> "true");
         registry.add("tomato.ai.base-url", () -> "http://127.0.0.1:" + GEMINI_SIM.getAddress().getPort());
         registry.add("tomato.ai.api-key", () -> "sim-rate-limit-key");
         registry.add("tomato.ai.model", () -> "gemini-3.5-flash");

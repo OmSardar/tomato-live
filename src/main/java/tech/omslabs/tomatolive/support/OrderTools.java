@@ -113,7 +113,9 @@ public class OrderTools {
             ) off ON TRUE
             """;
 
-    private static final String CUSTOMER_QUERY_SQL = BASE_SELECT_SQL + " WHERE o.id = ? AND o.customer_id = ?";
+    private static final String CUSTOMER_QUERY_SQL =
+            BASE_SELECT_SQL + " JOIN customers c ON c.id = o.customer_id JOIN users cu ON cu.id = c.user_id"
+                    + " WHERE o.id = ? AND o.customer_id = ? AND cu.enabled = TRUE";
     private static final String ADMIN_QUERY_SQL = BASE_SELECT_SQL + " WHERE o.id = ?";
 
     private final JdbcTemplate jdbcTemplate;
@@ -139,7 +141,13 @@ public class OrderTools {
     @Transactional(readOnly = true)
     public void authorize(UUID orderId, UUID customerId) {
         List<UUID> rows = jdbcTemplate.query(
-                "SELECT id FROM orders WHERE id = ? AND customer_id = ?",
+                """
+                SELECT o.id
+                FROM orders o
+                JOIN customers c ON c.id = o.customer_id
+                JOIN users cu ON cu.id = c.user_id
+                WHERE o.id = ? AND o.customer_id = ? AND cu.enabled = TRUE
+                """,
                 (rs, rowNum) -> rs.getObject("id", UUID.class),
                 orderId,
                 customerId);

@@ -75,17 +75,21 @@ public class TrackingHub implements DisposableBean {
     private final Duration maxStreamLifetime;
     private final Duration heartbeatInterval;
     private final int maxConnections;
+    private final int maxConnectionsPerCustomer;
     private final AtomicInteger activeCount = new AtomicInteger(0);
     private final AtomicBoolean refreshing = new AtomicBoolean(false);
     private final ConcurrentHashMap<UUID, Set<Subscriber>> subscribersByOrder = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<UUID, Integer> activeByCustomer = new ConcurrentHashMap<>();
     private final ExecutorService deliveryExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
+    @org.springframework.beans.factory.annotation.Autowired
     public TrackingHub(
             TrackingReader trackingReader,
             Clock clock,
             @Value("${tomato.tracking.max-lifetime:15m}") Duration maxStreamLifetime,
             @Value("${tomato.tracking.heartbeat-interval:15s}") Duration heartbeatInterval,
-            @Value("${tomato.tracking.max-connections:500}") int maxConnections) {
+            @Value("${tomato.tracking.max-connections:500}") int maxConnections,
+            @Value("${tomato.tracking.max-connections-per-customer:25}") int maxConnectionsPerCustomer) {
         if (maxStreamLifetime == null || maxStreamLifetime.isZero() || maxStreamLifetime.isNegative()) {
             throw new IllegalStateException("max-lifetime must be positive.");
         }
@@ -95,11 +99,15 @@ public class TrackingHub implements DisposableBean {
         if (maxConnections <= 0) {
             throw new IllegalStateException("max-connections must be positive.");
         }
+        if (maxConnectionsPerCustomer <= 0) {
+            throw new IllegalStateException("max-connections-per-customer must be positive.");
+        }
         this.trackingReader = trackingReader;
         this.clock = clock;
         this.maxStreamLifetime = maxStreamLifetime;
         this.heartbeatInterval = heartbeatInterval;
         this.maxConnections = maxConnections;
+        this.maxConnectionsPerCustomer = maxConnectionsPerCustomer;
     }
 
     public SseEmitter subscribe(UUID orderId, UUID customerId, Instant jwtExpiresAt, TrackingSnapshot initialSnapshot) {
@@ -122,8 +130,22 @@ public class TrackingHub implements DisposableBean {
             return terminalEmitter;
         }
 
+        boolean[] customerSlotAcquired = {false};
+        activeByCustomer.compute(customerId, (key, count) -> {
+            int current = count == null ? 0 : count;
+            if (current >= maxConnectionsPerCustomer) {
+                return count;
+            }
+            customerSlotAcquired[0] = true;
+            return current + 1;
+        });
+        if (!customerSlotAcquired[0]) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many concurrent tracking streams.");
+        }
+
         if (activeCount.incrementAndGet() > maxConnections) {
             activeCount.decrementAndGet();
+            releaseCustomerSlot(customerId);
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Tracking stream capacity reached.");
         }
 
@@ -144,8 +166,7 @@ public class TrackingHub implements DisposableBean {
             sub.lastDelivered = initialSnapshot;
             sub.lastSentAt = clock.instant();
         } catch (IOException | RuntimeException ex) {
-            activeCount.decrementAndGet();
-            sub.closed.set(true);
+            removeSubscriber(sub);
             emitter.completeWithError(ex);
             return emitter;
         }
@@ -306,10 +327,15 @@ public class TrackingHub implements DisposableBean {
             return;
         }
         activeCount.decrementAndGet();
+        releaseCustomerSlot(sub.customerId);
         subscribersByOrder.computeIfPresent(sub.orderId, (key, set) -> {
             set.remove(sub);
             return set.isEmpty() ? null : set;
         });
+    }
+
+    private void releaseCustomerSlot(UUID customerId) {
+        activeByCustomer.computeIfPresent(customerId, (key, count) -> count <= 1 ? null : count - 1);
     }
 
     @Override
@@ -320,6 +346,7 @@ public class TrackingHub implements DisposableBean {
             }
         }
         subscribersByOrder.clear();
+        activeByCustomer.clear();
         deliveryExecutor.shutdown();
         try {
             if (!deliveryExecutor.awaitTermination(5, TimeUnit.SECONDS)) {

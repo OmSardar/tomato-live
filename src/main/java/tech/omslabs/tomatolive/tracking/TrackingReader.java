@@ -59,6 +59,7 @@ public class TrackingReader {
     private record OrderRow(
             UUID orderId,
             UUID customerId,
+            boolean customerEnabled,
             OrderStatus status,
             UUID activeRiderId,
             double restaurantLat,
@@ -75,6 +76,7 @@ public class TrackingReader {
             """
             SELECT o.id AS order_id,
                    o.customer_id,
+                   cu.enabled AS customer_enabled,
                    o.status,
                    a.rider_id AS active_rider_id,
                    r.latitude AS rest_lat,
@@ -82,6 +84,8 @@ public class TrackingReader {
                    o.delivery_latitude AS del_lat,
                    o.delivery_longitude AS del_lng
             FROM orders o
+            JOIN customers c ON c.id = o.customer_id
+            JOIN users cu ON cu.id = c.user_id
             JOIN restaurants r ON r.id = o.restaurant_id
             LEFT JOIN delivery_assignments a
               ON a.order_id = o.id AND a.ended_at IS NULL
@@ -110,7 +114,7 @@ public class TrackingReader {
     public TrackingSnapshot loadForCustomer(UUID orderId, UUID customerId) {
         TrackedOrder tracked = loadOrderRow(orderId)
                 .map(row -> {
-                    if (!row.customerId().equals(customerId)) {
+                    if (!row.customerId().equals(customerId) || !row.customerEnabled()) {
                         throw OrderErrors.accessDenied();
                     }
                     Map<UUID, Optional<Position>> positions = loadRiderPositions(List.of(row));
@@ -133,7 +137,9 @@ public class TrackingReader {
         Map<UUID, Optional<Position>> positionsByRider = loadRiderPositions(rows);
         Map<UUID, TrackedOrder> result = new HashMap<>(rows.size());
         for (OrderRow row : rows) {
-            result.put(row.orderId(), buildTrackedOrder(row, positionsByRider));
+            if (row.customerEnabled()) {
+                result.put(row.orderId(), buildTrackedOrder(row, positionsByRider));
+            }
         }
         return result;
     }
@@ -207,6 +213,7 @@ public class TrackingReader {
         return new OrderRow(
                 rs.getObject("order_id", UUID.class),
                 rs.getObject("customer_id", UUID.class),
+                rs.getBoolean("customer_enabled"),
                 OrderStatus.valueOf(rs.getString("status")),
                 rs.getObject("active_rider_id", UUID.class),
                 rs.getDouble("rest_lat"),

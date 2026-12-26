@@ -23,12 +23,17 @@ public class JwtService {
     private final Duration tokenTtl;
     private final Clock clock;
 
+    private static final Duration MAX_TOKEN_TTL = Duration.ofHours(24);
+
     public JwtService(
             JwtEncoder jwtEncoder,
             @Value("${tomato.jwt.issuer:tomato-live}") String issuer,
             @Value("${tomato.jwt.audience:tomato-api}") String audience,
             @Value("${tomato.jwt.ttl:3600s}") Duration tokenTtl,
             Clock clock) {
+        if (tokenTtl == null || tokenTtl.isZero() || tokenTtl.isNegative() || tokenTtl.compareTo(MAX_TOKEN_TTL) > 0) {
+            throw new IllegalStateException("tomato.jwt.ttl must be positive and at most 24h.");
+        }
         this.jwtEncoder = jwtEncoder;
         this.issuer = issuer;
         this.audience = audience;

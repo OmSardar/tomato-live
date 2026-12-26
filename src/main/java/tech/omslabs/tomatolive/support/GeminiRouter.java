@@ -18,7 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
+import tools.jackson.core.StreamReadConstraints;
 import tools.jackson.core.StreamReadFeature;
+import tools.jackson.core.json.JsonFactory;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -39,6 +41,7 @@ import tools.jackson.databind.node.ObjectNode;
 public class GeminiRouter implements ToolRouter {
 
     private static final Logger log = LoggerFactory.getLogger(GeminiRouter.class);
+    private static final String TRUSTED_GEMINI_HOST = "generativelanguage.googleapis.com";
     private static final Pattern SAFE_MODEL_NAME = Pattern.compile("^[A-Za-z0-9._-]{1,100}$");
     private static final int MAX_RESPONSE_BYTES = 131_072;
 
@@ -51,7 +54,13 @@ public class GeminiRouter implements ToolRouter {
             Do not generate a customer-facing factual answer.
             """.strip();
 
-    private static final JsonMapper STRICT_MAPPER = JsonMapper.builder()
+    private static final JsonMapper STRICT_MAPPER = JsonMapper.builder(
+            JsonFactory.builder()
+                    .streamReadConstraints(StreamReadConstraints.builder()
+                            .maxNestingDepth(32)
+                            .maxStringLength(MAX_RESPONSE_BYTES)
+                            .build())
+                    .build())
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .build();
 
@@ -60,6 +69,7 @@ public class GeminiRouter implements ToolRouter {
     private final String model;
     private final String apiKey;
     private final boolean enabled;
+    private final boolean allowLoopback;
     private final Duration requestTimeout;
     private final Semaphore concurrencyLimiter;
     private final boolean configured;
@@ -72,7 +82,8 @@ public class GeminiRouter implements ToolRouter {
             @Value("${tomato.ai.api-key:}") String apiKey,
             @Value("${tomato.ai.connect-timeout:2s}") Duration connectTimeout,
             @Value("${tomato.ai.request-timeout:4s}") Duration requestTimeout,
-            @Value("${tomato.ai.max-concurrent:8}") int maxConcurrent) {
+            @Value("${tomato.ai.max-concurrent:8}") int maxConcurrent,
+            @Value("${tomato.ai.allow-loopback:false}") boolean allowLoopback) {
         this(
                 buildHttpClient(connectTimeout),
                 enabled,
@@ -80,7 +91,8 @@ public class GeminiRouter implements ToolRouter {
                 model,
                 apiKey,
                 requestTimeout,
-                maxConcurrent);
+                maxConcurrent,
+                allowLoopback);
     }
 
     GeminiRouter(
@@ -91,6 +103,18 @@ public class GeminiRouter implements ToolRouter {
             String apiKey,
             Duration requestTimeout,
             int maxConcurrent) {
+        this(httpClient, enabled, baseUrl, model, apiKey, requestTimeout, maxConcurrent, true);
+    }
+
+    GeminiRouter(
+            HttpClient httpClient,
+            boolean enabled,
+            String baseUrl,
+            String model,
+            String apiKey,
+            Duration requestTimeout,
+            int maxConcurrent,
+            boolean allowLoopback) {
         if (requestTimeout == null || requestTimeout.isZero() || requestTimeout.isNegative()) {
             throw new IllegalStateException("tomato.ai.request-timeout must be positive.");
         }
@@ -99,6 +123,7 @@ public class GeminiRouter implements ToolRouter {
         }
         this.httpClient = httpClient;
         this.enabled = enabled;
+        this.allowLoopback = allowLoopback;
         this.baseUrl = trimTrailingSlash(baseUrl);
         this.model = model != null ? model.trim() : "";
         this.apiKey = apiKey != null ? apiKey.trim() : "";
@@ -309,16 +334,33 @@ public class GeminiRouter implements ToolRouter {
         try {
             URI uri = URI.create(baseUrl + "/v1beta/models/" + model + ":generateContent");
             String scheme = uri.getScheme();
-            if (scheme == null || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))) {
+            String host = uri.getHost();
+            int port = uri.getPort();
+            if (scheme == null || host == null || uri.getRawUserInfo() != null
+                    || uri.getRawQuery() != null || uri.getRawFragment() != null) {
                 return null;
             }
-            if (uri.getHost() == null || uri.getRawQuery() != null || uri.getRawFragment() != null) {
-                return null;
+            // Production trusts strictly the official Google Gemini HTTPS origin on default port 443.
+            if ("https".equalsIgnoreCase(scheme)
+                    && TRUSTED_GEMINI_HOST.equalsIgnoreCase(host)
+                    && (port == -1 || port == 443)) {
+                return uri;
             }
-            return uri;
+            // Loopback HTTP mock servers are permitted ONLY when explicitly opted in by test config.
+            if (allowLoopback && "http".equalsIgnoreCase(scheme) && isLoopbackHost(host)) {
+                return uri;
+            }
+            return null;
         } catch (IllegalArgumentException ex) {
             return null;
         }
+    }
+
+    private static boolean isLoopbackHost(String host) {
+        return "localhost".equalsIgnoreCase(host)
+                || "127.0.0.1".equals(host)
+                || "::1".equals(host)
+                || "[::1]".equals(host);
     }
 
     private static HttpClient buildHttpClient(Duration connectTimeout) {
@@ -327,6 +369,7 @@ public class GeminiRouter implements ToolRouter {
         }
         return HttpClient.newBuilder()
                 .connectTimeout(connectTimeout)
+                .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
     }
 

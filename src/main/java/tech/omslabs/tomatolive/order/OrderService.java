@@ -68,7 +68,7 @@ public class OrderService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public CreationResult createOrder(Identity identity, String rawIdempotencyKey, CreateOrderRequest request) {
-        if (identity == null || identity.role() != Role.CUSTOMER) {
+        if (identity == null || identity.role() != Role.CUSTOMER || !orderRepository.isActorEnabled(identity)) {
             throw OrderErrors.accessDenied();
         }
         String idempotencyKey = IdempotencyService.validateKey(rawIdempotencyKey);
@@ -108,6 +108,9 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse getOrder(Identity identity, UUID orderId) {
+        if (!orderRepository.isActorEnabled(identity)) {
+            throw OrderErrors.accessDenied();
+        }
         Order order = orderRepository.findOrderById(orderId)
                 .orElseThrow(OrderErrors::orderNotFound);
         boolean isAssignedRider = identity != null
@@ -119,6 +122,9 @@ public class OrderService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public OrderResponse updateStatus(Identity identity, UUID orderId, OrderStatus targetStatus) {
+        if (!orderRepository.isActorEnabled(identity)) {
+            throw OrderErrors.accessDenied();
+        }
         if (!orderRepository.lockOrderForUpdate(orderId)) {
             throw OrderErrors.orderNotFound();
         }
